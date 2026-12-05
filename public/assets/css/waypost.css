@@ -1102,6 +1102,20 @@
   }
 }
 
+@media (max-width: 560px) {
+  .wp-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    overflow: visible;
+    border-radius: 22px;
+  }
+  .wp-tab {
+    padding: 11px 10px;
+    text-align: center;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .wp-cloud,
   .wp-gift-art {
