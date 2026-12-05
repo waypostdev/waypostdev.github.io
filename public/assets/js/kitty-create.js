@@ -577,6 +577,7 @@
     });
 
     /* ---------------------------------------------------------- init */
+    if (LDG.freshNavigation && LDG.freshNavigation()) LDG.clearDraft("kitty");
     const draft = LDG.loadDraft("kitty");
     if (draft && typeof draft === "object") {
       state.aud = draft.aud ? LDG.normalizeAudience(draft.aud) : state.aud;

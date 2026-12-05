@@ -345,6 +345,18 @@
     }
   }
 
+  /* True when the page was opened by following a link or typing the address,
+     rather than reloaded or restored from history. Creators use this to start
+     a brand-new gift instead of restoring the previous one. */
+  function freshNavigation() {
+    try {
+      const entry = performance.getEntriesByType("navigation")[0];
+      return !entry || entry.type === "navigate";
+    } catch (err) {
+      return false;
+    }
+  }
+
   let toastTimer = null;
   function showToast(message) {
     let el = document.getElementById("ldgToast");
@@ -446,6 +458,7 @@
     saveDraft,
     loadDraft,
     clearDraft,
+    freshNavigation,
     showToast,
     wordCount,
     firstName,
