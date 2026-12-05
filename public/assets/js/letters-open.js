@@ -199,6 +199,12 @@
       openReply: $("#openReply"),
     };
 
+    /* A click selects the whole reply link, so a manual copy never loses the end. */
+    if (els.replyLink) {
+      els.replyLink.addEventListener("focus", () => els.replyLink.select());
+      els.replyLink.addEventListener("click", () => els.replyLink.select());
+    }
+
     const letters = gift.letters;
     const toName = LDG.firstName(gift.to);
     const fromName = gift.from;
