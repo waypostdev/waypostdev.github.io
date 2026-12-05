@@ -73,6 +73,7 @@
 
     const state = {
       step: 1,
+      aud: LDG.currentAudience(),
       occ: "just-because",
       customOccasion: "",
       to: "",
@@ -94,6 +95,7 @@
 
     function persist() {
       LDG.saveDraft("kitty", {
+        aud: state.aud,
         occ: state.occ,
         customOccasion: state.customOccasion,
         to: state.to,
@@ -120,6 +122,7 @@
 
     function previewGift() {
       return {
+        aud: state.aud,
         occ: state.customOccasion ? "custom" : state.occ,
         customOccasion: state.customOccasion,
         th: state.th,
@@ -131,6 +134,7 @@
 
     function finalGift() {
       return {
+        aud: state.aud,
         occ: state.customOccasion ? "custom" : state.occ,
         customOccasion: state.customOccasion,
         occLabel: occLabel(),
@@ -518,6 +522,7 @@
         const payload = {
           v: 1,
           k: "kitty",
+          aud: state.aud,
           occ: state.customOccasion ? "custom" : state.occ,
           occLabel: occLabel(),
           th: state.th,
@@ -574,6 +579,7 @@
     /* ---------------------------------------------------------- init */
     const draft = LDG.loadDraft("kitty");
     if (draft && typeof draft === "object") {
+      state.aud = draft.aud ? LDG.normalizeAudience(draft.aud) : state.aud;
       state.occ = draft.occ === "custom" ? "custom" : (K.byId(draft.occ) ? draft.occ : state.occ);
       state.customOccasion = typeof draft.customOccasion === "string" ? draft.customOccasion : "";
       state.to = typeof draft.to === "string" ? draft.to : "";

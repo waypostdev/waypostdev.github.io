@@ -198,7 +198,8 @@
     const label = occasionLabel(gift);
     const to = LDG.firstName(gift.to || "you");
     const from = String(gift.from || "").trim() || "me";
-    const msg = String(gift.msg || "").trim() || "A little card, carrying a little love.";
+    const sign = LDG.signOff(gift.aud);
+    const msg = String(gift.msg || "").trim() || `A little card, carrying a little ${sign.noun}.`;
     const words = countWords(msg);
     const fit = msg.length > 260 ? " k-card--tight k-card--tiny" : msg.length > 180 ? " k-card--tight" : "";
     const scene = options.scene ? " k-card--scene" : "";
@@ -218,7 +219,7 @@
         </div>
         <p class="k-dear">Dear <b>${esc(to)}</b></p>
         <p class="k-message">${wordsHTML(msg)}</p>
-        <p class="k-sign">with love, <b>${esc(from)}</b><span class="k-heart" aria-hidden="true">♥</span></p>
+        <p class="k-sign">${sign.card}, <b>${esc(from)}</b><span class="k-heart" aria-hidden="true">${sign.heart}</span></p>
         <p class="k-foot">a little message from Kitty</p>
       </div>
     </article>`;
@@ -384,6 +385,7 @@
         to: el.dataset.to || "Mia",
         from: el.dataset.from || "Sam",
         msg: el.dataset.msg || "",
+        aud: LDG.currentAudience(),
       };
       renderCard(el, gift, { big: el.dataset.big === "1" });
       el.removeAttribute("data-k-card");

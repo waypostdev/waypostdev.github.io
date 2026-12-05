@@ -128,6 +128,7 @@
     const themeKey = gift.theme;
     const theme = LDG.THEMES[themeKey] || LDG.THEMES.open;
     const audience = gift.audience;
+    const sign = LDG.signOff(audience);
     document.body.classList.remove("theme-open", "theme-bunny");
     document.body.classList.add(theme.themeClass);
     document.body.dataset.theme = themeKey;
@@ -163,6 +164,7 @@
       owBringAll: $("#owBringAll"),
       owReplay: $("#owReplay"),
       giftBadge: $("#giftBadge"),
+      introSealed: $("#introSealed"),
       footTheme: $("#footTheme"),
       replyBtn: $("#replyBtn"),
       replyNameInline: $("#replyNameInline"),
@@ -175,6 +177,7 @@
       lvRoses: $("#lvRoses"),
       lvRadio: $("#lvRadio"),
       lvSign: $("#lvSign"),
+      lvSignWord: $("#lvSignWord"),
       lvFoot: $("#lvFoot"),
       lvPS: $("#lvPS"),
       rvWhen: $("#rvWhen"),
@@ -211,7 +214,8 @@
     els.owName.classList.toggle("is-welcome", returning);
     els.owSub.textContent = `${countWord(letters.length)} ${letters.length === 1 ? "letter" : "letters"} from ${fromName}`;
     els.replyNameInline.textContent = fromName;
-    els.giftBadge.textContent = `A gift for ${toName}, sealed with love`;
+    els.giftBadge.textContent = `A gift for ${toName}, ${sign.sealedLower}`;
+    if (els.introSealed) els.introSealed.textContent = sign.sealedLower;
     els.footTheme.textContent = `${theme.name} · delivered by ${themeKey === "bunny" ? "bunny" : "swallow"}`;
 
     /* ---------------------------------------------------------------- grid */
@@ -315,7 +319,8 @@
       els.lvDear.textContent = toName;
       els.lvBody.textContent = letter.body || "…";
       els.lvSign.textContent = fromName;
-      els.lvFoot.textContent = `Sealed with love · delivered by ${themeKey === "bunny" ? "bunny" : "swallow"}`;
+      if (els.lvSignWord) els.lvSignWord.textContent = sign.letter;
+      els.lvFoot.textContent = `${sign.sealed} · delivered by ${themeKey === "bunny" ? "bunny" : "swallow"}`;
       els.lvPS.textContent = PS_LINES[letter.moment] || "Keep this one.";
       els.lvRoses.hidden = !letter.roses;
       els.lvRoses.innerHTML = letter.roses ? ROSES : "";
@@ -481,6 +486,7 @@
         v: 1,
         k: "reply",
         th: themeKey,
+        aud: audience,
         from: els.replyFrom.value.trim() || toName,
         to: fromName,
         label: m ? `open when ${m.label}` : "your letters",

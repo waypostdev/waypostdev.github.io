@@ -177,6 +177,29 @@
     return value === "friends" ? "friends" : value === "couples" ? "couples" : "everyone";
   }
 
+  const SIGNOFFS = {
+    couples: {
+      letter: "all my love",
+      card: "with love",
+      sealed: "Sealed with love",
+      sealedLower: "sealed with love",
+      noun: "love",
+      heart: "♥",
+    },
+    friends: {
+      letter: "all my best",
+      card: "with warmth",
+      sealed: "Sealed with care",
+      sealedLower: "sealed with care",
+      noun: "warmth",
+      heart: "✦",
+    },
+  };
+
+  function signOff(aud) {
+    return normalizeAudience(aud) === "couples" ? SIGNOFFS.couples : SIGNOFFS.friends;
+  }
+
   function momentsFor(aud) {
     const value = normalizeAudience(aud);
     const list = value === "all" ? MOMENTS.slice() : MOMENTS.filter((m) => m.aud.includes(value));
@@ -412,6 +435,7 @@
     saveAudience,
     currentAudience,
     audienceName,
+    signOff,
     momentsFor,
     momentById,
     getParam,
