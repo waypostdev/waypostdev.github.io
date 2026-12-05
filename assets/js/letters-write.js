@@ -667,7 +667,8 @@
 
     els.copyLink.addEventListener("click", async () => {
       const value = els.giftLink.value;
-      if (!value) return;      try {
+      if (!value) return;
+      try {
         await navigator.clipboard.writeText(value);
       } catch (err) {
         els.giftLink.select();

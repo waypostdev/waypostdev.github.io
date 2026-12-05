@@ -60,10 +60,10 @@
   }
 
   function parseHash() {
-    if (LDG.parseGiftCode) return LDG.parseGiftCode("g");
     const raw = (location.hash || "").replace(/^#/, "");
     if (!raw) return "";
-    return new URLSearchParams(raw).get("g") || "";
+    const params = new URLSearchParams(raw);
+    return params.get("g") || "";
   }
 
   function normalizeSong(s) {
@@ -198,12 +198,6 @@
       copyReply: $("#copyReply"),
       openReply: $("#openReply"),
     };
-
-    /* A click selects the whole reply link, so a manual copy never loses the end. */
-    if (els.replyLink) {
-      els.replyLink.addEventListener("focus", () => els.replyLink.select());
-      els.replyLink.addEventListener("click", () => els.replyLink.select());
-    }
 
     const letters = gift.letters;
     const toName = LDG.firstName(gift.to);
