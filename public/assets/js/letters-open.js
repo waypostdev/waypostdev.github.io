@@ -60,10 +60,10 @@
   }
 
   function parseHash() {
+    if (LDG.parseGiftCode) return LDG.parseGiftCode("g");
     const raw = (location.hash || "").replace(/^#/, "");
     if (!raw) return "";
-    const params = new URLSearchParams(raw);
-    return params.get("g") || "";
+    return new URLSearchParams(raw).get("g") || "";
   }
 
   function normalizeSong(s) {

@@ -563,6 +563,10 @@
       }
     });
 
+    /* A click selects the whole link, so a manual copy never loses the end. */
+    els.giftLink.addEventListener("focus", () => els.giftLink.select());
+    els.giftLink.addEventListener("click", () => els.giftLink.select());
+
     els.copyLink.addEventListener("click", async function () {
       if (!els.giftLink.value) return;
       try {
