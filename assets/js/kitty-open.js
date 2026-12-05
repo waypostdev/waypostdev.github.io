@@ -7,6 +7,7 @@
   const { $ } = LDG;
 
   function parseHash() {
+    if (LDG.parseGiftCode) return LDG.parseGiftCode("k");
     const raw = (location.hash || "").replace(/^#/, "");
     if (!raw) return "";
     return new URLSearchParams(raw).get("k") || "";

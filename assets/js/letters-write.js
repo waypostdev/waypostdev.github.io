@@ -661,10 +661,13 @@
       }
     });
 
+    /* A click selects the whole link, so a manual copy never loses the end. */
+    els.giftLink.addEventListener("focus", () => els.giftLink.select());
+    els.giftLink.addEventListener("click", () => els.giftLink.select());
+
     els.copyLink.addEventListener("click", async () => {
       const value = els.giftLink.value;
-      if (!value) return;
-      try {
+      if (!value) return;      try {
         await navigator.clipboard.writeText(value);
       } catch (err) {
         els.giftLink.select();

@@ -11,6 +11,7 @@
   };
 
   function parseReply() {
+    if (LDG.parseGiftCode) return LDG.parseGiftCode("r");
     const raw = (location.hash || "").replace(/^#/, "");
     if (!raw) return "";
     return new URLSearchParams(raw).get("r") || "";
