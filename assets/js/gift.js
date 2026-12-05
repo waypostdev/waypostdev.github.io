@@ -557,7 +557,14 @@
         const cs = new CompressionStream("deflate-raw");
         const stream = new Blob([bytes]).stream().pipeThrough(cs);
         const buffer = await new Response(stream).arrayBuffer();
-        return "z" + b64urlEncode(new Uint8Array(buffer));
+        const code = "z" + b64urlEncode(new Uint8Array(buffer));
+        /* Never hand out a link we cannot read back. */
+        try {
+          const back = await unpackGift(code);
+          if (JSON.stringify(back) === json) return code;
+        } catch (err) {
+          /* fall through to plain */
+        }
       } catch (err) {
         /* fall through to plain */
       }
