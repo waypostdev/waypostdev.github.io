@@ -1,0 +1,73 @@
+<svg viewBox="0 0 240 292" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A ginger cat sitting with a pink collar">
+  <defs>
+    <linearGradient id="ks-fur" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#f8c992"/>
+      <stop offset="1" stop-color="#e6a262"/>
+    </linearGradient>
+    <linearGradient id="ks-cream" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#fff8ea"/>
+      <stop offset="1" stop-color="#f7e7cf"/>
+    </linearGradient>
+    <linearGradient id="ks-pink" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#f4b3bf"/>
+      <stop offset="1" stop-color="#e58a9e"/>
+    </linearGradient>
+  </defs>
+
+  <!-- tail -->
+  <path d="M178 244c32 2 51-19 45-42-5-20-24-25-33-13-6 8-2 18 8 19" fill="none" stroke="#d9955c" stroke-width="19" stroke-linecap="round"/>
+  <path d="M219 207c1-5 2-10 0-15" fill="none" stroke="#fff4df" stroke-width="8" stroke-linecap="round" opacity=".9"/>
+
+  <!-- body -->
+  <ellipse cx="120" cy="222" rx="64" ry="59" fill="url(#ks-fur)" stroke="#6f4a37" stroke-width="3"/>
+  <ellipse cx="120" cy="236" rx="35" ry="39" fill="url(#ks-cream)" stroke="none"/>
+
+  <!-- front paws -->
+  <ellipse cx="88" cy="261" rx="23" ry="15" fill="url(#ks-cream)" stroke="#6f4a37" stroke-width="2.6"/>
+  <ellipse cx="152" cy="261" rx="23" ry="15" fill="url(#ks-cream)" stroke="#6f4a37" stroke-width="2.6"/>
+  <path d="M120 232c-7-8-18-4-18 5 0 8 10 13 18 20 8-7 18-12 18-20 0-9-11-13-18-5z" fill="#eda2ac" stroke="#c2707b" stroke-width="1.6" stroke-linejoin="round"/>
+  <g stroke="#d3a77f" stroke-width="1.6" stroke-linecap="round" opacity=".85">
+    <path d="M83 269v-8M91 270v-9M99 269v-8"/>
+    <path d="M141 269v-8M149 270v-9M157 269v-8"/>
+  </g>
+
+  <!-- ears -->
+  <path d="M74 78 64 28c-1-7 5-10 10-6l34 27z" fill="url(#ks-fur)" stroke="#6f4a37" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M166 78 176 28c1-7-5-10-10-6l-34 27z" fill="url(#ks-fur)" stroke="#6f4a37" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M78 68 72 40l20 17z" fill="#f2b6b8"/>
+  <path d="M162 68 168 40l-20 17z" fill="#f2b6b8"/>
+
+  <!-- head -->
+  <circle cx="120" cy="112" r="61" fill="url(#ks-fur)" stroke="#6f4a37" stroke-width="3.2"/>
+
+  <!-- forehead stripes -->
+  <g stroke="#c9824e" stroke-width="3.2" stroke-linecap="round" opacity=".75">
+    <path d="M106 68l3 11M120 65v12M134 68l-3 11"/>
+  </g>
+
+  <!-- eyes -->
+  <ellipse cx="96" cy="112" rx="11.5" ry="14.5" fill="#352b3a"/>
+  <ellipse cx="144" cy="112" rx="11.5" ry="14.5" fill="#352b3a"/>
+  <circle cx="99.5" cy="106" r="4.2" fill="#fffdf7"/>
+  <circle cx="147.5" cy="106" r="4.2" fill="#fffdf7"/>
+  <circle cx="92" cy="119" r="2" fill="#fffdf7" opacity=".85"/>
+  <circle cx="140" cy="119" r="2" fill="#fffdf7" opacity=".85"/>
+
+  <!-- blush -->
+  <ellipse cx="76" cy="132" rx="11" ry="6" fill="#f3a9a5" opacity=".55"/>
+  <ellipse cx="164" cy="132" rx="11" ry="6" fill="#f3a9a5" opacity=".55"/>
+
+  <!-- muzzle -->
+  <ellipse cx="120" cy="141" rx="27" ry="19" fill="url(#ks-cream)"/>
+  <path d="M114 136h12l-6 7z" fill="#e58d96" stroke="#c2707b" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M120 143v5m0 0c-2.6 5-8 5-9.4.8m9.4-.8c2.6 5 8 5 9.4.8" fill="none" stroke="#6f4a37" stroke-width="1.7" stroke-linecap="round"/>
+
+  <!-- whiskers -->
+  <g stroke="#6f4a37" stroke-width="1.4" stroke-linecap="round" opacity=".5">
+    <path d="M88 139 60 133M88 147 59 151M152 139l28-6M152 147l29 4"/>
+  </g>
+
+  <!-- collar -->
+  <path d="M72 158c28 16 68 16 96 0l-4 12c-27 14-61 14-88 0z" fill="url(#ks-pink)" stroke="#6f4a37" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M120 172l4 7 7 1-5 5 1 7-7-3.6-7 3.6 1-7-5-5 7-1z" fill="#f7d489" stroke="#b98b45" stroke-width="1.2" stroke-linejoin="round"/>
+</svg>

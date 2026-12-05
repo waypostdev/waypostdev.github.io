@@ -1,0 +1,39 @@
+<svg viewBox="0 0 360 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A lavender envelope sealed with a pink paw">
+  <defs>
+    <linearGradient id="ke-body" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#d9d4e4"/>
+      <stop offset="1" stop-color="#bdb5d0"/>
+    </linearGradient>
+    <linearGradient id="ke-flap" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#e6e2ee"/>
+      <stop offset="1" stop-color="#c9c3d8"/>
+    </linearGradient>
+    <linearGradient id="ke-seal" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#f3aab6"/>
+      <stop offset="1" stop-color="#dd7f92"/>
+    </linearGradient>
+  </defs>
+
+  <!-- envelope body -->
+  <rect x="10" y="28" width="340" height="200" rx="13" fill="url(#ke-body)" stroke="#f8f5fc" stroke-width="3"/>
+  <rect x="13" y="31" width="334" height="194" rx="10" fill="none" stroke="#b7afc9" stroke-width="1"/>
+
+  <!-- top flap -->
+  <path d="M14 38 180 142 346 38c-4-7-9-10-17-10H31c-8 0-13 3-17 10z" fill="url(#ke-flap)" stroke="#b7afc9" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M31 29h298" stroke="#c7c1d6" stroke-width="1.5" opacity=".8"/>
+
+  <!-- side creases -->
+  <path d="M14 224 138 140M346 224 222 140" fill="none" stroke="#b7afc9" stroke-width="1.2" opacity=".9"/>
+  <path d="M14 42 128 130M346 42 232 130" fill="none" stroke="#faf7ff" stroke-width="1.4" opacity=".8"/>
+
+  <!-- paw seal -->
+  <circle cx="180" cy="132" r="31" fill="url(#ke-seal)" stroke="#fff6f4" stroke-width="3"/>
+  <circle cx="180" cy="132" r="27" fill="none" stroke="#d97c8f" stroke-width="1" opacity=".7"/>
+  <g fill="#fff8f2">
+    <ellipse cx="168" cy="121" rx="4.6" ry="5.6" transform="rotate(-22 168 121)"/>
+    <ellipse cx="178" cy="117" rx="4.6" ry="5.8"/>
+    <ellipse cx="189" cy="119" rx="4.4" ry="5.4" transform="rotate(18 189 119)"/>
+    <ellipse cx="197" cy="128" rx="3.8" ry="4.6" transform="rotate(34 197 128)"/>
+    <path d="M166 136c2-8 10-12 14-12s12 4 14 12c1.5 6-3.5 10-8 9-2 3-8 3-11 0-5 1-10.5-3-9-9z"/>
+  </g>
+</svg>

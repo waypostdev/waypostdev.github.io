@@ -1,0 +1,698 @@
+/* The writing flow for Open when letters and Bunny letters */
+(function () {
+  "use strict";
+  const LDG = window.LDG;
+  const { $, $$ } = LDG;
+
+  LDG.ready(() => {
+    const themeKey = document.body.dataset.theme === "bunny" ? "bunny" : "open";
+    const theme = LDG.THEMES[themeKey];
+    const audience = LDG.currentAudience();
+    const moments = LDG.momentsFor(audience);
+    const min = 1;
+    const max = 10;
+
+    const els = {
+      stepMoments: $("#stepMoments"),
+      stepNames: $("#stepNames"),
+      stepCompose: $("#stepCompose"),
+      stepReady: $("#stepReady"),
+      grid: $("#writeMomentGrid"),
+      count: $("#writeMomentCount"),
+      hint: $("#writeMomentHint"),
+      momentsNext: $("#momentsNext"),
+      momentsNextLabel: $("#momentsNextLabel"),
+      to: $("#toName"),
+      from: $("#fromName"),
+      ncTo: $("#ncTo"),
+      ncFrom: $("#ncFrom"),
+      ncStamp: $("#ncStamp"),
+      ncCount: $("#ncCount"),
+      namesNext: $("#namesNext"),
+      chipTo: $("#chipTo"),
+      chipFrom: $("#chipFrom"),
+      railList: $("#railList"),
+      railCount: $("#railCount"),
+      railProgress: $("#railProgress"),
+      deskMoment: $("#deskMoment"),
+      deskNo: $("#deskNo"),
+      deskTotal: $("#deskTotal"),
+      deskStatus: $("#deskStatus"),
+      deskTo: $("#deskTo"),
+      wpTitle: $("#wpTitle"),
+      wpStamp: $("#wpStamp"),
+      wpDear: $("#wpDear"),
+      body: $("#letterBody"),
+      wpSign: $("#wpSign"),
+      wpCount: $("#wpCount"),
+      autosave: $("#autosaveNote"),
+      rosesBtn: $("#rosesBtn"),
+      rosesSub: $("#rosesSub"),
+      songBtn: $("#songBtn"),
+      songSub: $("#songSub"),
+      nextLetter: $("#nextLetter"),
+      savedNote: $("#savedNote"),
+      rpCount: $("#rpCount"),
+      rpDate: $("#rpDate"),
+      envStack: $("#envStack"),
+      rpCaption: $("#rpCaption"),
+      checkout: $("#checkout"),
+      coFeature1: $("#coFeature1"),
+      coDateWrap: $("#coDateWrap"),
+      coDate: $("#coDate"),
+      sealBtn: $("#sealBtn"),
+      sealedSub: $("#sealedSub"),
+      linkBox: $("#linkBox"),
+      giftLink: $("#giftLink"),
+      copyLink: $("#copyLink"),
+      openPreview: $("#openPreview"),
+      readyNoteText: $("#readyNoteText"),
+      ideasModal: $("#ideasModal"),
+      ideaList: $("#ideaList"),
+      songModal: $("#songModal"),
+      songUrl: $("#songUrl"),
+      songNote: $("#songNote"),
+      removeSong: $("#removeSong"),
+      removeLetter: $("#removeLetter"),
+      addMoment: $("#addMoment"),
+      editNames: $("#editNames"),
+      ideasBtn: $("#ideasBtn"),
+      saveSong: $("#saveSong"),
+      previewBtn: $("#previewBtn"),
+    };
+
+    const draft = LDG.loadDraft(themeKey) || {};
+    const urlMoments = (LDG.getParam("moments") || "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter((id) => moments.some((m) => m.id === id));
+
+    const draftMoments = Array.isArray(draft.moments)
+      ? draft.moments.filter((id) => moments.some((m) => m.id === id))
+      : [];
+    const initialMoments = Array.from(new Set(urlMoments.length ? urlMoments : draftMoments));
+
+    const state = {
+      aud: audience,
+      moments: (initialMoments.length ? initialMoments : [moments[0].id]).slice(0, max),
+      names: {
+        to: (draft.names && draft.names.to) || "",
+        from: (draft.names && draft.names.from) || "",
+      },
+      letters: draft.letters && typeof draft.letters === "object" ? draft.letters : {},
+      timing: draft.timing === "date" ? "date" : "now",
+      date: draft.date || "",
+      sealed: !!(draft.sealed || draft.paid),
+      link: draft.link || "",
+    };
+
+    let current = Math.max(0, state.moments.findIndex((id) => !letterFor(id).body && !letterFor(id).roses && !letterFor(id).song));
+    if (current < 0) current = 0;
+    let returnToCompose = false;
+    let saveTimer = null;
+    let toastTimer = null;
+
+    function letterFor(id) {
+      const l = state.letters[id];
+      if (!l || typeof l !== "object") return { body: "", roses: false, song: null };
+      return {
+        body: typeof l.body === "string" ? l.body : "",
+        roses: !!l.roses,
+        song: l.song && l.song.url ? l.song : null,
+      };
+    }
+
+    function persist() {
+      state.moments = state.moments.slice(0, max);
+      state.aud = audience;
+      LDG.saveAudience(audience);
+      LDG.saveDraft(themeKey, state);
+      if (els.savedNote) els.savedNote.lastChild.textContent = " Saved on this device";
+      if (els.autosave) {
+        els.autosave.textContent = "Saving…";
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          els.autosave.textContent = "Saved";
+        }, 500);
+      }
+    }
+
+    function writtenCount() {
+      return state.moments.filter((id) => {
+        const l = letterFor(id);
+        return l.body.trim().length > 0;
+      }).length;
+    }
+
+    function showStep(n) {
+      [els.stepMoments, els.stepNames, els.stepCompose, els.stepReady].forEach((el, i) => {
+        if (!el) return;
+        el.classList.toggle("is-active", i === n);
+      });
+      $$("[data-dot]").forEach((dot) => {
+        const i = Number(dot.dataset.dot);
+        dot.classList.toggle("is-on", i === n);
+        dot.classList.toggle("is-done", i < n);
+      });
+      if (n === 0) renderMoments();
+      if (n === 1) renderNames();
+      if (n === 2) renderCompose();
+      if (n === 3) renderReady();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* ---------------------------------------------------------- moments */
+    function momentCard(moment, selected) {
+      const n = moments.indexOf(moment) + 1;
+      return `
+        <button class="moment${selected ? " is-selected" : ""}" type="button"
+                data-moment="${moment.id}" aria-pressed="${selected}">
+          <span class="moment-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="mom-stamp">${LDG.stampHTML(theme.stampTop, theme.stampBottom, String(n).padStart(2, "0"), "is-sm")}</span>
+          <span class="moment-env" aria-hidden="true"><span class="env-body"></span><span class="env-flap"></span><span class="env-heart">♥</span></span>
+          <span class="moment-copy"><span class="moment-pre">Open when</span><span class="moment-name">${LDG.esc(moment.label)}</span></span>
+        </button>`;
+    }
+
+    function renderMoments() {
+      if (!els.grid) return;
+      els.grid.innerHTML = moments.map((m) => momentCard(m, state.moments.includes(m.id))).join("");
+      $$(".moment", els.grid).forEach((btn) => {
+        btn.addEventListener("click", () => toggleMoment(btn.dataset.moment, btn));
+      });
+      updateMomentsBar();
+    }
+
+    function toggleMoment(id, btn) {
+      const idx = state.moments.indexOf(id);
+      if (idx >= 0) {
+        state.moments.splice(idx, 1);
+        btn.classList.remove("is-selected");
+        btn.setAttribute("aria-pressed", "false");
+      } else {
+        if (state.moments.length >= max) {
+          LDG.showToast("Ten letters is the limit — any more and the envelopes get jealous.");
+          return;
+        }
+        state.moments.push(id);
+        btn.classList.add("is-selected");
+        btn.setAttribute("aria-pressed", "true");
+      }
+      persist();
+      updateMomentsBar();
+    }
+
+    function updateMomentsBar() {
+      const n = state.moments.length;
+      els.count.textContent = String(n);
+      if (n === 0) {
+        els.hint.textContent = "Pick at least one moment. One letter is a lovely start.";
+        els.momentsNext.disabled = true;
+        els.momentsNextLabel.textContent = "Choose a moment";
+      } else {
+        els.hint.textContent = n === max
+          ? "A full set. They're going to need a bigger shelf."
+          : "One letter is enough. Add more whenever you like.";
+        els.momentsNext.disabled = false;
+        els.momentsNextLabel.textContent = returnToCompose ? "Back to the letters" : "Next: their names";
+      }
+    }
+
+    els.momentsNext.addEventListener("click", () => {
+      if (state.moments.length < min) return;
+      if (returnToCompose) {
+        returnToCompose = false;
+        if (current >= state.moments.length) current = state.moments.length - 1;
+        showStep(2);
+      } else {
+        showStep(1);
+      }
+    });
+
+    /* ---------------------------------------------------------- names */
+    function renderNames() {
+      els.to.value = state.names.to;
+      els.from.value = state.names.from;
+      updateNamePreview();
+      if (els.ncStamp) els.ncStamp.innerHTML = LDG.stampHTML(theme.stampTop, theme.stampBottom, "01", "is-sm is-tilt");
+    }
+
+    function updateNamePreview() {
+      const to = state.names.to.trim();
+      const from = state.names.from.trim();
+      els.ncTo.textContent = to || "Someone far away";
+      els.ncFrom.textContent = from ? `all my love, ${from}` : "all my love, me";
+      els.ncCount.textContent = `${state.moments.length} ${state.moments.length === 1 ? "letter" : "letters"}`;
+      els.chipTo.textContent = to || "them";
+      els.chipFrom.textContent = from || "you";
+    }
+
+    [els.to, els.from].forEach((input) => {
+      input.addEventListener("input", () => {
+        state.names.to = els.to.value.slice(0, 40);
+        state.names.from = els.from.value.slice(0, 40);
+        updateNamePreview();
+        persist();
+      });
+    });
+
+    els.namesNext.addEventListener("click", () => {
+      if (!els.to.value.trim()) {
+        LDG.showToast("Whose name goes on the envelope?");
+        els.to.focus();
+        return;
+      }
+      state.names.to = els.to.value.trim();
+      state.names.from = els.from.value.trim() || "me";
+      els.from.value = state.names.from;
+      persist();
+      updateNamePreview();
+      const firstUnwritten = state.moments.findIndex((id) => !letterFor(id).body.trim());
+      current = firstUnwritten >= 0 ? firstUnwritten : 0;
+      showStep(2);
+    });
+
+    /* ---------------------------------------------------------- compose */
+    function renderCompose() {
+      if (!state.moments.length) {
+        showStep(0);
+        return;
+      }
+      if (current < 0 || current >= state.moments.length) current = 0;
+      updateNamePreview();
+      renderRail();
+      loadLetter();
+    }
+
+    function renderRail() {
+      const total = state.moments.length;
+      const written = writtenCount();
+      els.railCount.textContent = `${Math.min(current + 1, total)} / ${total}`;
+      els.railProgress.style.width = `${total ? (written / total) * 100 : 0}%`;
+      els.railList.innerHTML = state.moments
+        .map((id, i) => {
+          const m = LDG.momentById(id, state.aud);
+          const l = letterFor(id);
+          const isWritten = l.body.trim().length > 0;
+          return `
+            <button class="rail-item${i === current ? " is-active" : ""}${isWritten ? " is-written" : ""}" type="button" data-index="${i}">
+              <span class="rail-env" aria-hidden="true"></span>
+              <span class="rail-copy">
+                <b>Open when ${LDG.esc(m ? m.label : "…")}</b>
+                <span>${isWritten ? "written" : "empty"}</span>
+              </span>
+            </button>`;
+        })
+        .join("");
+      $$(".rail-item", els.railList).forEach((btn) => {
+        btn.addEventListener("click", () => {
+          saveLetter();
+          current = Number(btn.dataset.index);
+          renderRail();
+          loadLetter();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    }
+
+    function loadLetter() {
+      const id = state.moments[current];
+      const m = LDG.momentById(id, state.aud) || { label: "…", ideas: [] };
+      const l = letterFor(id);
+      const total = state.moments.length;
+      els.deskMoment.textContent = `Open when ${m.label}`;
+      els.deskNo.textContent = String(current + 1);
+      els.deskTotal.textContent = String(total);
+      els.deskStatus.textContent = l.body.trim() ? "written" : "not written yet";
+      els.deskTo.textContent = `Dear ${LDG.firstName(state.names.to)}`;
+      els.wpTitle.textContent = m.label;
+      els.wpDear.textContent = LDG.firstName(state.names.to);
+      els.wpSign.textContent = state.names.from || "me";
+      els.body.value = l.body;
+      els.body.placeholder = m.ideas && m.ideas[0] ? m.ideas[0] : "Write it the way you'd say it out loud…";
+      els.wpCount.textContent = `${LDG.wordCount(l.body)} ${LDG.wordCount(l.body) === 1 ? "word" : "words"}`;
+      if (els.wpStamp) els.wpStamp.innerHTML = LDG.stampHTML(theme.stampTop, theme.stampBottom, String(current + 1).padStart(2, "0"), "is-sm is-tilt");
+      els.rosesBtn.classList.toggle("is-on", l.roses);
+      els.rosesBtn.setAttribute("aria-pressed", String(l.roses));
+      els.rosesSub.textContent = l.roses ? "Roses added — click to remove" : "A bunch left on their sill";
+      els.songBtn.classList.toggle("is-on", Boolean(l.song));
+      els.songBtn.setAttribute("aria-pressed", String(Boolean(l.song)));
+      els.songSub.textContent = l.song ? songLabel(l.song) : "Something to play while they read";
+      els.nextLetter.innerHTML = current === total - 1
+        ? `Read it all back <span class="arr" aria-hidden="true">→</span>`
+        : `Next letter <span class="arr" aria-hidden="true">→</span>`;
+      autosize();
+    }
+
+    function songLabel(song) {
+      if (!song) return "Something to play while they read";
+      if (song.note) return song.note;
+      if (song.provider === "spotify") return "A song on Spotify";
+      if (song.provider === "youtube") return "A song on YouTube";
+      return "A song for this letter";
+    }
+
+    function saveLetter() {
+      const id = state.moments[current];
+      if (!id) return;
+      const existing = letterFor(id);
+      state.letters[id] = {
+        body: els.body.value,
+        roses: existing.roses,
+        song: existing.song,
+      };
+      els.deskStatus.textContent = els.body.value.trim() ? "written" : "not written yet";
+      const railActive = $(".rail-item.is-active span:last-child", els.railList);
+      persist();
+      renderRail();
+    }
+
+    let inputTimer = null;
+    els.body.addEventListener("input", () => {
+      const words = LDG.wordCount(els.body.value);
+      els.wpCount.textContent = `${words} ${words === 1 ? "word" : "words"}`;
+      autosize();
+      els.deskStatus.textContent = els.body.value.trim() ? "written" : "not written yet";
+      clearTimeout(inputTimer);
+      inputTimer = setTimeout(saveLetter, 350);
+    });
+
+    function autosize() {
+      els.body.style.height = "auto";
+      els.body.style.height = Math.max(260, els.body.scrollHeight) + "px";
+    }
+
+    els.nextLetter.addEventListener("click", () => {
+      saveLetter();
+      if (current < state.moments.length - 1) {
+        current += 1;
+        renderRail();
+        loadLetter();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        const unwritten = state.moments.filter((id) => !letterFor(id).body.trim());
+        if (unwritten.length) {
+          LDG.showToast(`${unwritten.length} ${unwritten.length === 1 ? "letter is" : "letters are"} still empty. They'll open a blank page.`);
+          const first = state.moments.findIndex((id) => !letterFor(id).body.trim());
+          current = first;
+          renderRail();
+          loadLetter();
+          return;
+        }
+        showStep(3);
+      }
+    });
+
+    els.removeLetter.addEventListener("click", () => {
+      if (state.moments.length <= min) {
+        LDG.showToast("Keep one letter — add another before removing this one.");
+        return;
+      }
+      const id = state.moments[current];
+      state.moments.splice(current, 1);
+      delete state.letters[id];
+      current = Math.min(current, state.moments.length - 1);
+      persist();
+      renderRail();
+      loadLetter();
+      LDG.showToast("Letter removed. You can add it back any time.");
+    });
+
+    els.addMoment.addEventListener("click", () => {
+      saveLetter();
+      returnToCompose = true;
+      showStep(0);
+    });
+
+    els.editNames.addEventListener("click", () => {
+      saveLetter();
+      showStep(1);
+    });
+
+    els.rosesBtn.addEventListener("click", () => {
+      const id = state.moments[current];
+      const l = letterFor(id);
+      l.roses = !l.roses;
+      state.letters[id] = { body: l.body, roses: l.roses, song: l.song };
+      els.rosesBtn.classList.toggle("is-on", l.roses);
+      els.rosesBtn.setAttribute("aria-pressed", String(l.roses));
+      els.rosesSub.textContent = l.roses ? "Roses added — click to remove" : "A bunch left on their sill";
+      persist();
+      if (l.roses) LDG.showToast("A bunch of roses will be waiting beside this letter.");
+    });
+
+    /* ideas */
+    els.ideasBtn.addEventListener("click", () => {
+      const m = LDG.momentById(state.moments[current], state.aud);
+      const ideas = (m && m.ideas) || [];
+      els.ideaList.innerHTML = ideas
+        .map(
+          (idea, i) => `
+          <button class="idea" type="button" data-idea="${i}">
+            <span>Opening ${i + 1}</span>${LDG.esc(idea)}
+          </button>`
+        )
+        .join("");
+      $$(".idea", els.ideaList).forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const text = ideas[Number(btn.dataset.idea)] || "";
+          const currentVal = els.body.value.trim();
+          els.body.value = currentVal ? `${currentVal}\n\n${text}` : text;
+          els.body.dispatchEvent(new Event("input"));
+          els.body.focus();
+          closeModals();
+        });
+      });
+      openModal(els.ideasModal);
+    });
+
+    /* song */
+    els.songBtn.addEventListener("click", () => {
+      const l = letterFor(state.moments[current]);
+      els.songUrl.value = l.song ? l.song.url : "";
+      els.songNote.value = l.song && l.song.note ? l.song.note : "";
+      els.removeSong.style.display = l.song ? "" : "none";
+      openModal(els.songModal);
+      setTimeout(() => els.songUrl.focus(), 200);
+    });
+
+    els.saveSong.addEventListener("click", () => {
+      const parsed = LDG.parseSongLink(els.songUrl.value);
+      if (!parsed) {
+        LDG.showToast("Paste a Spotify or YouTube link — or any full URL.");
+        els.songUrl.focus();
+        return;
+      }
+      const id = state.moments[current];
+      const l = letterFor(id);
+      state.letters[id] = {
+        body: l.body,
+        roses: l.roses,
+        song: { url: parsed.url, provider: parsed.provider, type: parsed.type, id: parsed.id, note: els.songNote.value.trim() },
+      };
+      els.songBtn.classList.add("is-on");
+      els.songBtn.setAttribute("aria-pressed", "true");
+      els.songSub.textContent = songLabel(state.letters[id].song);
+      persist();
+      closeModals();
+      LDG.showToast("A little radio will play this beside the letter.");
+    });
+
+    els.removeSong.addEventListener("click", () => {
+      const id = state.moments[current];
+      const l = letterFor(id);
+      state.letters[id] = { body: l.body, roses: l.roses, song: null };
+      els.songBtn.classList.remove("is-on");
+      els.songBtn.setAttribute("aria-pressed", "false");
+      els.songSub.textContent = "Something to play while they read";
+      persist();
+      closeModals();
+    });
+
+    function openModal(el) {
+      el.classList.add("is-open");
+      el.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+    function closeModals() {
+      $$(".modal").forEach((m) => {
+        m.classList.remove("is-open");
+        m.setAttribute("aria-hidden", "true");
+      });
+      document.body.style.overflow = "";
+    }
+    $$("[data-close-modal]").forEach((el) => el.addEventListener("click", closeModals));
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeModals();
+    });
+
+    /* ---------------------------------------------------------- ready */
+    function renderReady() {
+      updateNamePreview();
+      const total = state.moments.length;
+      els.rpCount.textContent = `${total} ${total === 1 ? "letter" : "letters"}`;
+      els.rpDate.textContent = `For ${state.names.to || "them"}`;
+      els.coFeature1.textContent = `${total} sealed ${total === 1 ? "letter" : "letters"}, each labelled for its moment`;
+      els.rpCaption.textContent = total === 1
+        ? "One envelope, for the day they need it."
+        : `${total} envelopes, one for each moment.`;
+
+      const list = state.moments.slice();
+      const top = list[0];
+      const middle = list[Math.floor(list.length / 2)] || list[0];
+      const bottom = list[list.length - 1];
+      const order = [bottom, middle, top].filter(Boolean);
+      els.envStack.innerHTML = order
+        .map((id) => {
+          const m = LDG.momentById(id, state.aud) || { label: "…" };
+          return `
+            <div class="stack-env">
+              <span class="se-to"><small>To</small>${LDG.esc(LDG.firstName(state.names.to))}</span>
+              <span class="se-stamp">${LDG.stampHTML(theme.stampTop, theme.stampBottom, "0" + (state.moments.indexOf(id) + 1), "is-sm")}</span>
+              <span class="se-moment">open when ${LDG.esc(m.label)}</span>
+            </div>`;
+        })
+        .join("");
+
+      els.checkout.classList.toggle("is-sealed", state.sealed);
+      els.linkBox.hidden = !state.sealed;
+      if (state.sealed && state.link) {
+        els.giftLink.value = state.link;
+        els.openPreview.href = state.link;
+        els.sealedSub.textContent = `${total} ${total === 1 ? "letter is" : "letters are"} sealed and waiting.`;
+      }
+      if (state.timing === "date" && state.date) {
+        els.coDate.value = state.date;
+      } else if (!els.coDate.value) {
+        const d = new Date();
+        d.setDate(d.getDate() + 7);
+        els.coDate.value = d.toISOString().slice(0, 10);
+        state.date = els.coDate.value;
+      }
+      els.coDateWrap.classList.toggle("is-on", state.timing === "date");
+      $$("[data-timing]").forEach((btn) => btn.classList.toggle("is-on", btn.dataset.timing === state.timing));
+      persist();
+    }
+
+    $$("[data-timing]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.timing = btn.dataset.timing;
+        $$("[data-timing]").forEach((b) => b.classList.toggle("is-on", b === btn));
+        els.coDateWrap.classList.toggle("is-on", state.timing === "date");
+        persist();
+      });
+    });
+    els.coDate.addEventListener("change", () => {
+      state.date = els.coDate.value;
+      persist();
+    });
+
+    function giftPayload() {
+      return {
+        v: 1,
+        k: "letters",
+        th: themeKey,
+        aud: state.aud,
+        to: state.names.to || "you",
+        from: state.names.from || "me",
+        made: new Date().toISOString().slice(0, 10),
+        live: state.timing === "date" ? state.date : "now",
+        letters: state.moments.map((id) => {
+          const l = letterFor(id);
+          return {
+            m: id,
+            b: l.body,
+            r: l.roses ? 1 : 0,
+            s: l.song ? { u: l.song.url, p: l.song.provider, t: l.song.type, i: l.song.id, n: l.song.note || "" } : null,
+          };
+        }),
+      };
+    }
+
+    async function makeLink(force) {
+      if (state.link && state.sealed && !force) return state.link;
+      els.sealBtn.disabled = true;
+      els.sealBtn.innerHTML = state.sealed ? `Making the link…` : `Sealing…`;
+      const code = await LDG.packGift(giftPayload());
+      const link = `${location.origin}${theme.pageBase}open/#g=${code}`;
+      state.link = link;
+      persist();
+      els.sealBtn.disabled = false;
+      els.sealBtn.innerHTML = `Seal &amp; get the link <span class="arr" aria-hidden="true">→</span>`;
+      return link;
+    }
+
+    els.sealBtn.addEventListener("click", async () => {
+      if (state.timing === "date" && !els.coDate.value) {
+        LDG.showToast("Pick the day the link should open.");
+        els.coDate.focus();
+        return;
+      }
+      state.date = els.coDate.value;
+      state.sealed = true;
+      const link = await makeLink(true);
+      els.checkout.classList.add("is-sealed");
+      els.linkBox.hidden = false;
+      els.giftLink.value = link;
+      els.openPreview.href = link;
+      els.sealedSub.textContent = `${state.moments.length} ${state.moments.length === 1 ? "letter is" : "letters are"} sealed and waiting.`;
+      els.readyNoteText.textContent = "This link is the only copy — send it to them, or keep it somewhere safe and send it later.";
+      persist();
+      els.linkBox.scrollIntoView({ behavior: "smooth", block: "center" });
+      LDG.showToast("Sealed. Your private link is ready.");
+    });
+
+    els.previewBtn.addEventListener("click", async () => {
+      const w = window.open("about:blank", "_blank");
+      const link = await makeLink(false);
+      if (w) w.location.href = link;
+      else {
+        els.linkBox.hidden = false;
+        els.giftLink.value = link;
+        els.openPreview.href = link;
+        LDG.showToast("Pop-up blocked — the link is below.");
+      }
+    });
+
+    els.copyLink.addEventListener("click", async () => {
+      const value = els.giftLink.value;
+      if (!value) return;
+      try {
+        await navigator.clipboard.writeText(value);
+      } catch (err) {
+        els.giftLink.select();
+        document.execCommand("copy");
+      }
+      els.copyLink.textContent = "Copied";
+      setTimeout(() => (els.copyLink.textContent = "Copy"), 1800);
+      LDG.showToast("Link copied. Go make someone's day.");
+    });
+
+    $$("[data-back]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.back === "0") showStep(0);
+        else if (btn.dataset.back === "2") {
+          current = 0;
+          showStep(2);
+        }
+      });
+    });
+
+    /* back buttons inside steps (names/compose) */
+    $$("[data-back-step]").forEach((btn) => {
+      btn.addEventListener("click", () => showStep(Number(btn.dataset.backStep)));
+    });
+
+    /* start */
+    if (state.sealed && state.link) {
+      showStep(3);
+    } else {
+      showStep(0);
+    }
+    if (state.sealed && state.link) {
+      els.giftLink.value = state.link;
+      els.openPreview.href = state.link;
+    }
+    updateNamePreview();
+  });
+})();

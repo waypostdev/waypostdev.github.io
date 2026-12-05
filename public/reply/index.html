@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>A reply — Waypost</title>
+  <meta name="description" content="Someone wrote back. A sealed reply to your letters." />
+  <meta name="robots" content="noindex" />
+  <link rel="stylesheet" href="/assets/css/base.css" />
+  <link rel="stylesheet" href="/assets/css/letters.css" />
+  <link rel="icon" href="/assets/img/waypost-mark.svg" type="image/svg+xml" />
+</head>
+<body class="theme-open">
+
+  <header class="flow-nav gift-top">
+    <div class="wrap inner">
+      <a class="brand" href="/" aria-label="Waypost home">
+        <img class="brand-mark" src="/assets/img/waypost-mark.svg" alt="" width="30" height="30" />
+        <span class="brand-word">waypost</span>
+      </a>
+      <span class="gift-badge">A reply, sealed</span>
+      <div class="nav-actions">
+        <a class="btn btn-paper btn-sm" href="/open-when-letters/">Make your own <span class="arr" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="reply-page" id="replyRoot" hidden>
+    <div class="wrap">
+      <div class="reply-head">
+        <p class="eyebrow is-centered" id="replyEyebrow">A reply from Mia</p>
+        <h1 id="replyHeadH1">Mia wrote back.</h1>
+        <p class="lede" id="replyLede" style="max-width:52ch;margin:12px auto 0">About the letter for when you miss me.</p>
+        <div class="reply-meta">
+          <span id="replyTheme">Open when letters</span>
+          <span class="dot"></span>
+          <span id="replyDate">5 December 2026</span>
+        </div>
+      </div>
+
+      <div class="reply-sheet">
+        <div class="letter-view" style="animation:none">
+          <div class="lv-envelope" aria-hidden="true"></div>
+          <div class="letter-sheet">
+            <div class="ls-top">
+              <span class="ls-moment" id="replyLabel">Open when you miss me</span>
+              <span class="ls-stamp" id="replyStamp"></span>
+            </div>
+            <p class="ls-dear">Dear <span id="replyTo">Sam</span>,</p>
+            <div class="letter-body" id="replyBodyText"></div>
+            <span class="letter-sign">all my love, <span id="replyFrom">Mia</span></span>
+            <div class="letter-foot">
+              <span class="lf-note">Sealed with love · sent back to you</span>
+              <span class="lf-ps">A reply, in their own words.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reply-actions">
+        <a class="btn" href="/open-when-letters/write/" id="replyCTA">Write your own letters <span class="arr" aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="/">All gifts</a>
+      </div>
+      <p class="reply-footer-note" id="replyFooterNote">Now it's your turn to write.</p>
+    </div>
+  </main>
+
+  <section class="invalid-state" id="invalidReply" hidden>
+    <div class="invalid-card">
+      <div class="seal">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16v12H4z" stroke="currentColor" stroke-width="1.6"/><path d="M4 7l8 6 8-6" stroke="currentColor" stroke-width="1.6"/></svg>
+      </div>
+      <p class="eyebrow is-centered">Nothing inside</p>
+      <h1>This reply is empty.</h1>
+      <p>The link is missing its letter — it may have been copied only halfway. Ask them to send the whole link again, or write a set of your own.</p>
+      <div class="hero-actions" style="justify-content:center">
+        <a class="btn" href="/open-when-letters/write/">Write your own <span class="arr" aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="/">All gifts</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="foot-bottom" style="border-top:0;padding-top:0">
+        <span>© 2026 Waypost. Free to make, free to send. No accounts, no expiry.</span>
+        <span>A reply · sealed back to you</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/assets/js/gift.js"></script>
+  <script src="/assets/js/reply.js"></script>
+</body>
+</html>

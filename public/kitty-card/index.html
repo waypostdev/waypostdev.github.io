@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kitty Card — Waypost</title>
+  <meta name="description" content="A little cat, carrying a little card. Pick an occasion, write a few words, and Kitty delivers it to their screen. Free to make and send." />
+  <link rel="stylesheet" href="/assets/css/base.css" />
+  <link rel="stylesheet" href="/assets/css/letters.css" />
+  <link rel="stylesheet" href="/assets/css/kitty.css" />
+  <link rel="icon" href="/assets/img/waypost-mark.svg" type="image/svg+xml" />
+</head>
+<body class="kitty-page">
+  <a class="skip-link" href="#occasion">Skip to the occasions</a>
+
+  <header class="flow-nav">
+    <div class="wrap inner">
+      <a class="nav-back" href="/">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        All gifts
+      </a>
+      <a class="brand" href="/" aria-label="Waypost home">
+        <img class="brand-mark" src="/assets/img/waypost-mark.svg" alt="" width="30" height="30" />
+        <span class="brand-word">waypost</span>
+      </a>
+      <div class="nav-actions">
+        <a class="btn btn-paper btn-sm" href="/kitty-card/create/">Make a card <span class="arr" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="kl-hero">
+      <div class="wrap inner">
+        <div>
+          <p class="eyebrow">Kitty card · No. 03</p>
+          <h1>A little cat, carrying a little <em>card</em>.</h1>
+          <p class="lede">Some things are too small for a letter and too important for a text. Tell Kitty the occasion, write a few words, and it will walk them over to the right screen.</p>
+          <div class="hero-actions">
+            <a class="btn" href="/kitty-card/create/">Make their card <span class="arr" aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost" href="#occasion">Pick an occasion first</a>
+          </div>
+          <div class="kl-price-note">
+            <span>Free to make</span><span class="dot"></span>
+            <span>Delivered today or on the day</span><span class="dot"></span>
+            <span>One private link</span>
+          </div>
+        </div>
+
+        <div class="kl-art">
+          <div class="kl-stage">
+            <div class="kl-moon" aria-hidden="true"></div>
+            <svg class="kl-plane p1" viewBox="0 0 48 40" fill="none" aria-hidden="true">
+              <path d="M2 18L46 2 30 38l-8-14z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+              <path d="M22 24L46 2" stroke="currentColor" stroke-width="1.2" opacity=".7"/>
+            </svg>
+            <svg class="kl-plane p2" viewBox="0 0 48 40" fill="none" aria-hidden="true">
+              <path d="M2 18L46 2 30 38l-8-14z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+              <path d="M22 24L46 2" stroke="currentColor" stroke-width="1.2" opacity=".7"/>
+            </svg>
+            <div data-k-city></div>
+
+            <div class="kl-card-wrap"
+                 data-k-card
+                 data-occ="just-because"
+                 data-theme="default"
+                 data-to="Mia"
+                 data-from="Sam"
+                 data-big="1"
+                 data-msg="Some days I miss you in a way that has nothing to do with distance. This little cat is doing its best to deliver a hug."></div>
+
+            <div class="kl-tag">made with<br />a small meow</div>
+
+            <span class="kl-heart h1" aria-hidden="true"><svg viewBox="0 0 24 22"><path d="M12 21C6 14.5 1 11 1 6.6A5.3 5.3 0 0112 4a5.3 5.3 0 0111 2.6C23 11 18 14.5 12 21z"/></svg></span>
+            <span class="kl-heart h2" aria-hidden="true"><svg viewBox="0 0 24 22"><path d="M12 21C6 14.5 1 11 1 6.6A5.3 5.3 0 0112 4a5.3 5.3 0 0111 2.6C23 11 18 14.5 12 21z"/></svg></span>
+            <span class="kl-heart h3" aria-hidden="true"><svg viewBox="0 0 24 22"><path d="M12 21C6 14.5 1 11 1 6.6A5.3 5.3 0 0112 4a5.3 5.3 0 0111 2.6C23 11 18 14.5 12 21z"/></svg></span>
+
+            <div class="kl-under"><span></span> delivered with a meow <span></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="kl-occ-section" id="occasion">
+      <div class="wrap">
+        <div class="kl-occ-head">
+          <div>
+            <p class="eyebrow">Step one</p>
+            <h2>Tell Kitty the occasion.</h2>
+          </div>
+          <p>Pick the reason, or refuse to have one. Kitty is not here to judge. Kitty is here to deliver.</p>
+        </div>
+
+        <div class="kl-occ-grid" id="klOccGrid" aria-live="polite"></div>
+        <div class="kl-custom" id="klCustomRow" hidden>
+          <input class="k-input" id="klCustomInput" type="text" maxlength="42" placeholder="Name the occasion — “the day the offer came through”" />
+          <button class="btn" type="button" id="klCustomGo">Use this occasion <span class="arr" aria-hidden="true">→</span></button>
+        </div>
+
+        <div class="kl-occ-bar">
+          <div class="picked">
+            <span id="klPickedEmoji" aria-hidden="true">💗</span>
+            <span>Making a card for <b id="klPickedLabel">Just because</b></span>
+          </div>
+          <a class="btn" id="klMake" href="/kitty-card/create/?occasion=just-because">Make this card <span class="arr" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="kl-preview">
+      <div class="wrap inner">
+        <div>
+          <p class="eyebrow">What they'll see</p>
+          <h2>A card that opens like a held breath.</h2>
+          <p class="lede">Their name at the top. Kitty in the middle, holding a heart. Your words arriving one at a time, the way you'd actually say them. Then one small line at the bottom that gives the whole thing away.</p>
+          <ul class="kl-check">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span><b>One link, no account.</b> It opens on their phone, in their browser, in about a second.</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span><b>The message writes itself out.</b> Word by word, with a small pause where you'd pause.</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span><b>Eight themes.</b> From Kitty's cream and pink to a garden at midnight. All of them are a little bit much, in the right way.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="kl-sample">
+          <div class="kl-sample-card"
+               data-k-card
+               data-occ="miss-you"
+               data-theme="rose"
+               data-to="Mia"
+               data-from="Sam"
+               data-big="1"
+               data-msg="Kitty has a tiny confession: someone has been missing you a little extra today. Actually, more than a little. Come back soon, okay?"></div>
+          <span class="kl-sample-note">word by word ♡</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="kl-steps">
+      <div class="wrap">
+        <p class="eyebrow">How it works</p>
+        <h2>Three steps, then a small meow.</h2>
+        <div class="kl-step-grid">
+          <div class="kl-step">
+            <span class="num">01</span>
+            <h3>Tell Kitty who it's for</h3>
+            <p>Their name, your name, and the reason — birthday, apology, Tuesday. Kitty has a few lovely messages ready if you get stuck.</p>
+            <div class="mini">“Dear Mia…”</div>
+          </div>
+          <div class="kl-step">
+            <span class="num">02</span>
+            <h3>Watch the card appear</h3>
+            <p>Kitty draws it as you type, with their name in its paws. Choose a theme, add a song, keep it under 300 characters.</p>
+            <div class="mini">“with love, Sam ♥”</div>
+          </div>
+          <div class="kl-step">
+            <span class="num">03</span>
+            <h3>Share it, or let Kitty send it</h3>
+            <p>Send the link yourself right now, or pick a day and let it arrive on its own. It stays open as long as they need it.</p>
+            <div class="mini">No app. No account. No expiry.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq">
+      <div class="wrap inner">
+        <div>
+          <p class="eyebrow">Questions</p>
+          <h2>Kitty has answers.</h2>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>How is this different from the letters? <span class="plus">+</span></summary>
+            <div class="faq-a">The letters are a shelf of envelopes for different moments. The kitty card is one small, immediate thing: one occasion, one message, one very cute cat. It takes about a minute to make.</div>
+          </details>
+          <details class="faq-item">
+            <summary>When does it arrive? <span class="plus">+</span></summary>
+            <div class="faq-a">You can share the link straight away, or choose a day when you make it. If you pick a day, the card shows a little waiting screen until then — Kitty is patient, and also excellent at suspense.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Can I add a song? <span class="plus">+</span></summary>
+            <div class="faq-a">Yes. A Spotify or YouTube link becomes a small player under the card. It doesn't autoplay, because nobody deserves to be ambushed by a ballad in public.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Can they reply? <span class="plus">+</span></summary>
+            <div class="faq-a">There's a “send one back” link at the bottom of the card. They write a note, seal it, and get a private link to send you. No account on either side.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Is the cat real? <span class="plus">+</span></summary>
+            <div class="faq-a">The cat is a drawing. The feelings are real. Every Waypost card is free — no checkout, no card, no catch.</div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:10px">
+      <div class="wrap">
+        <div class="closing">
+          <div>
+            <p class="eyebrow">One last nudge</p>
+            <h2>There's a day coming up, isn't there?</h2>
+            <p>Tell Kitty the occasion. It will take the small walk from here to their screen, card in paws.</p>
+            <div class="hero-actions">
+              <a class="btn" href="/kitty-card/create/">Make a kitty card <span class="arr" aria-hidden="true">→</span></a>
+              <a class="btn btn-ghost" href="/open-when-letters/">See the letters</a>
+            </div>
+          </div>
+          <div class="art">
+            <span class="stamp is-lg" id="klStamp"></span>
+            <img src="/assets/img/kitty-card.svg" alt="A cream cat holding a pink greeting card" style="max-width:320px" />
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="cols">
+        <div>
+          <a class="brand" href="/">
+            <img class="brand-mark" src="/assets/img/waypost-mark.svg" alt="" width="30" height="30" />
+            <span class="brand-word">waypost</span>
+          </a>
+          <p>A kitty card for the person on the other end of the map. One occasion, one message, delivered with a small meow.</p>
+        </div>
+        <div class="foot-links">
+          <div>
+            <h4>The gifts</h4>
+            <ul>
+              <li><a href="/open-when-letters/">Open when letters</a></li>
+              <li><a href="/bunny-letters/">Bunny letters</a></li>
+              <li><a href="/kitty-card/">Kitty card</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>This gift</h4>
+            <ul>
+              <li><a href="#occasion">Pick an occasion</a></li>
+              <li><a href="/kitty-card/create/">Make a card</a></li>
+              <li><a href="#occasion">See the themes</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Waypost</h4>
+            <ul>
+              <li><a href="/">All gifts</a></li>
+              <li><a href="/#how">How it works</a></li>
+              <li><a href="/#why">Why it works</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span>© 2026 Waypost. Free to make, free to send.</span>
+        <span>Delivered by Kitty. Opened by the right person.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/assets/js/gift.js"></script>
+  <script src="/assets/js/kitty.js"></script>
+  <script>
+    LDG.ready(function () {
+      const K = LDG.KITTY;
+      K.mountCity();
+      K.mountCards();
+      document.getElementById("klStamp").innerHTML = LDG.stampHTML("MEOW", "POST", "03", "is-lg is-tilt");
+
+      const grid = document.getElementById("klOccGrid");
+      const customRow = document.getElementById("klCustomRow");
+      const customInput = document.getElementById("klCustomInput");
+      const pickedLabel = document.getElementById("klPickedLabel");
+      const pickedEmoji = document.getElementById("klPickedEmoji");
+      const make = document.getElementById("klMake");
+      let selected = "just-because";
+      let custom = "";
+
+      grid.innerHTML =
+        K.occasionButtons(selected) +
+        '<button class="kl-occ is-custom" type="button" id="klCustomBtn"><span class="emoji" aria-hidden="true">✏️</span><span>Write your own occasion</span></button>';
+
+      function update() {
+        const occ = K.byId(selected);
+        const label = custom || (occ && occ.label) || "Just because";
+        pickedLabel.textContent = label;
+        pickedEmoji.textContent = custom ? "✏️" : (occ && occ.emoji) || "💗";
+        make.href = custom
+          ? "/kitty-card/create/?occasion=custom&label=" + encodeURIComponent(custom)
+          : "/kitty-card/create/?occasion=" + encodeURIComponent(selected);
+        grid.querySelectorAll(".kl-occ[data-occ]").forEach(function (b) {
+          b.classList.toggle("is-sel", !custom && b.dataset.occ === selected);
+        });
+        const customBtn = document.getElementById("klCustomBtn");
+        if (customBtn) customBtn.classList.toggle("is-sel", !!custom);
+      }
+
+      grid.addEventListener("click", function (e) {
+        const btn = e.target.closest("[data-occ]");
+        if (btn) {
+          selected = btn.dataset.occ;
+          custom = "";
+          customRow.hidden = true;
+          update();
+          return;
+        }
+        if (e.target.closest("#klCustomBtn")) {
+          customRow.hidden = false;
+          customInput.focus();
+        }
+      });
+
+      customInput.addEventListener("input", function () {
+        custom = customInput.value.trim();
+        update();
+      });
+
+      customInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          custom = customInput.value.trim();
+          update();
+          if (custom) window.location.href = make.href;
+        }
+      });
+
+      document.getElementById("klCustomGo").addEventListener("click", function () {
+        custom = customInput.value.trim();
+        if (!custom) {
+          customInput.focus();
+          return;
+        }
+        update();
+        window.location.href = make.href;
+      });
+
+      update();
+    });
+  </script>
+</body>
+</html>

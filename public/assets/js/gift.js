@@ -1,0 +1,433 @@
+/* Shared data, encoding and small helpers for Waypost */
+(function () {
+  "use strict";
+
+  const MOMENTS = [
+    {
+      id: "miss",
+      label: "you miss me",
+      aud: ["friends", "couples"],
+      ideas: [
+        "I keep reaching for my phone to tell you this.",
+        "The bed is too big and the couch is too empty and I keep looking at the door.",
+        "Tell me about your day. The boring version. I want all of it.",
+      ],
+    },
+    {
+      id: "bad-day",
+      label: "you had a bad day",
+      aud: ["friends", "couples"],
+      ideas: [
+        "First: breathe. Whatever it was, it doesn't get to have the whole day.",
+        "If I were there, I'd put the kettle on and let you talk for an hour without fixing anything.",
+        "You don't have to be okay on your own. That's what I'm for.",
+      ],
+    },
+    {
+      id: "cant-sleep",
+      label: "you can't sleep",
+      aud: ["friends", "couples"],
+      ideas: [
+        "It's late and your brain has decided to be loud. Let me be louder.",
+        "Here's a slow one: describe a room we've been in together — the light, the noise, the way it smelled.",
+        "Put your phone face down after this. I'll be here in the morning.",
+      ],
+    },
+    {
+      id: "laugh",
+      label: "you need a laugh",
+      aud: ["friends"],
+      ideas: [
+        "Remember the time we laughed so hard in public that a stranger had to look away?",
+        "Your laugh is the first thing I miss and the first thing I hear in a crowded room.",
+        "Be ridiculous today. For me. It suits you.",
+      ],
+    },
+    {
+      id: "goodbye",
+      label: "we just said goodbye",
+      aud: ["friends", "couples"],
+      ideas: [
+        "The airport always wins, doesn't it.",
+        "I'm not sad because you left. I'm sad because the ordinary days without you are still days.",
+        "One goodbye closer to the next hello.",
+      ],
+    },
+    {
+      id: "counting",
+      label: "you're counting the days",
+      aud: ["couples"],
+      ideas: [
+        "I counted this morning. I won't tell you the number because you'll make fun of me.",
+        "The calendar is doing that thing again where it moves too slowly.",
+        "What's the first thing we're doing when I see you? Be specific.",
+      ],
+    },
+    {
+      id: "doubt",
+      label: "you doubt us",
+      friendLabel: "you doubt yourself",
+      aud: ["friends", "couples"],
+      ideas: [
+        "If you're reading this, you've been in your head again. Come out. I'm here.",
+        "Nothing about us is unclear to me.",
+        "Ask me the question. I'd rather answer it than have you wonder.",
+      ],
+    },
+    {
+      id: "proud",
+      label: "you're proud of yourself",
+      aud: ["friends", "couples"],
+      ideas: [
+        "I saw what you did and I've been telling everyone about it.",
+        "You are the most quietly stubborn person I know. I love that about you.",
+        "You don't need me to be proud of you. But I am. Fiercely.",
+      ],
+    },
+    {
+      id: "birthday",
+      label: "it's your birthday",
+      aud: ["friends", "couples"],
+      ideas: [
+        "Happy birthday to the person who made distance feel like a detail.",
+        "I wish I were there to make a fool of myself with a terrible cake.",
+        "This year I hope you get everything you're too humble to ask for.",
+      ],
+    },
+    {
+      id: "raining",
+      label: "it's raining",
+      aud: ["friends", "couples"],
+      ideas: [
+        "It's raining here too. I checked.",
+        "Put something warm on. I'm not there to steal your hoodie, so it's all yours.",
+        "I like thinking of you listening to the same rain.",
+      ],
+    },
+    {
+      id: "lonely",
+      label: "you feel lonely",
+      aud: ["friends", "couples"],
+      ideas: [
+        "You're not on your own in this. I'm on the other end of the map, but I'm here.",
+        "I know it's not the same as a hand on your back. I'd give anything for it to be.",
+        "Call me. Even if you don't have anything to say.",
+      ],
+    },
+    {
+      id: "love",
+      label: "you need to hear I love you",
+      aud: ["couples"],
+      ideas: [
+        "I love you. I know you know. I just like saying it in a way you can keep.",
+        "The distance has never made me love you less. If anything, it's made me very annoying about it.",
+        "I'd choose the same stupid, expensive, inconvenient love again.",
+      ],
+    },
+    {
+      id: "poem",
+      label: "you need a poem",
+      aud: ["friends"],
+      ideas: [
+        "I tried to write you a poem and it rhymed “you” with “you.” So: you. Just you.",
+        "Some people get sonnets. You get this, which is technically also a sonnet if you're generous.",
+        "If I could post you the sky, I would. For now: a letter, a stamp, and all of me.",
+      ],
+    },
+    {
+      id: "randomly",
+      label: "you want something random",
+      aud: ["friends"],
+      ideas: [
+        "No big occasion. No reason. Just a letter that found you.",
+        "This one is for a Tuesday. Any Tuesday. The kind that needs a small, good thing.",
+        "Pick this one when you can't decide. I'd have picked it for you.",
+      ],
+    },
+  ];
+
+  const AUDIENCE_KEY = "waypost-audience";
+
+  function normalizeAudience(value) {
+    return value === "friends" || value === "couples" ? value : "all";
+  }
+
+  function savedAudience() {
+    try {
+      return normalizeAudience(localStorage.getItem(AUDIENCE_KEY));
+    } catch (err) {
+      return "all";
+    }
+  }
+
+  function saveAudience(aud) {
+    try {
+      localStorage.setItem(AUDIENCE_KEY, normalizeAudience(aud));
+    } catch (err) {
+      /* storage may be unavailable */
+    }
+  }
+
+  function currentAudience() {
+    return normalizeAudience(getParam("aud") || savedAudience());
+  }
+
+  function audienceName(aud) {
+    const value = normalizeAudience(aud);
+    return value === "friends" ? "friends" : value === "couples" ? "couples" : "everyone";
+  }
+
+  function momentsFor(aud) {
+    const value = normalizeAudience(aud);
+    const list = value === "all" ? MOMENTS.slice() : MOMENTS.filter((m) => m.aud.includes(value));
+    return list.map((m) => momentById(m.id, value));
+  }
+
+  const THEMES = {
+    open: {
+      key: "open",
+      name: "Open when letters",
+      pageBase: "/open-when-letters/",
+      themeClass: "theme-open",
+      stampTop: "LOVE",
+      stampBottom: "POST",
+      delivered: "delivered by swallow",
+    },
+    bunny: {
+      key: "bunny",
+      name: "Bunny letters",
+      pageBase: "/bunny-letters/",
+      themeClass: "theme-bunny",
+      stampTop: "HOP",
+      stampBottom: "POST",
+      delivered: "delivered by bunny",
+    },
+  };
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  function esc(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    }[c]));
+  }
+
+  function momentById(id, aud) {
+    const moment = MOMENTS.find((m) => m.id === id) || null;
+    if (!moment) return null;
+    if (normalizeAudience(aud) === "friends" && moment.friendLabel) {
+      return { ...moment, label: moment.friendLabel };
+    }
+    return moment;
+  }
+
+  function getParam(name) {
+    return new URLSearchParams(location.search).get(name);
+  }
+
+  function stampHTML(top, bottom, num, cls = "") {
+    return `<span class="stamp ${cls}"><span class="stamp-in"><span class="stamp-word">${esc(top)}</span><svg class="stamp-heart" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C6 14.5 1 11 1 6.6A5.3 5.3 0 0112 4a5.3 5.3 0 0111 2.6C23 11 18 14.5 12 21z" fill="currentColor"/></svg><span class="stamp-word">${esc(bottom)}</span><span class="stamp-num">${esc(num)}</span></span></span>`;
+  }
+
+  function b64urlEncode(bytes) {
+    let binary = "";
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function b64urlDecode(str) {
+    const normalized = str.replace(/-/g, "+").replace(/_/g, "/");
+    const padded = normalized + "=".repeat((4 - (normalized.length % 4)) % 4);
+    const binary = atob(padded);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+  }
+
+  async function packGift(obj) {
+    const json = JSON.stringify(obj);
+    const bytes = new TextEncoder().encode(json);
+    if (typeof CompressionStream !== "undefined") {
+      try {
+        const cs = new CompressionStream("deflate-raw");
+        const stream = new Blob([bytes]).stream().pipeThrough(cs);
+        const buffer = await new Response(stream).arrayBuffer();
+        return "z" + b64urlEncode(new Uint8Array(buffer));
+      } catch (err) {
+        /* fall through to plain */
+      }
+    }
+    return "j" + b64urlEncode(bytes);
+  }
+
+  async function unpackGift(code) {
+    if (!code) throw new Error("Empty gift code");
+    const mode = code[0];
+    const data = code.slice(1);
+    let bytes = b64urlDecode(data);
+    if (mode === "z") {
+      if (typeof DecompressionStream === "undefined") throw new Error("This browser cannot open compressed links");
+      const ds = new DecompressionStream("deflate-raw");
+      const stream = new Blob([bytes]).stream().pipeThrough(ds);
+      const buffer = await new Response(stream).arrayBuffer();
+      bytes = new Uint8Array(buffer);
+    } else if (mode !== "j") {
+      throw new Error("Unknown gift format");
+    }
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
+  async function buildGiftLink(pageBase, gift) {
+    const code = await packGift(gift);
+    return `${location.origin}${pageBase}#g=${code}`;
+  }
+
+  function draftKey(themeKey) {
+    return "ldg-draft-" + themeKey;
+  }
+
+  function saveDraft(themeKey, state) {
+    try {
+      localStorage.setItem(draftKey(themeKey), JSON.stringify({ ...state, savedAt: Date.now() }));
+    } catch (err) {
+      /* storage may be unavailable */
+    }
+  }
+
+  function loadDraft(themeKey) {
+    try {
+      const raw = localStorage.getItem(draftKey(themeKey));
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return null;
+      return parsed;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function clearDraft(themeKey) {
+    try {
+      localStorage.removeItem(draftKey(themeKey));
+    } catch (err) {
+      /* noop */
+    }
+  }
+
+  let toastTimer = null;
+  function showToast(message) {
+    let el = document.getElementById("ldgToast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "ldgToast";
+      el.className = "toast";
+      el.setAttribute("role", "status");
+      document.body.appendChild(el);
+    }
+    el.textContent = message;
+    requestAnimationFrame(() => el.classList.add("is-on"));
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("is-on"), 3400);
+  }
+
+  function wordCount(text) {
+    return (String(text).trim().match(/\S+/g) || []).length;
+  }
+
+  function firstName(name) {
+    return String(name || "").trim().split(/\s+/)[0] || "you";
+  }
+
+  function parseSongLink(raw) {
+    const value = String(raw || "").trim();
+    if (!value) return null;
+    try {
+      const url = new URL(value);
+      const host = url.hostname.replace(/^www\./, "");
+      if (host === "open.spotify.com") {
+        const parts = url.pathname.split("/").filter(Boolean);
+        const type = parts[0];
+        const id = parts[1];
+        if (id && ["track", "album", "playlist", "episode"].includes(type)) {
+          return { provider: "spotify", type, id, url: url.toString(), label: `Spotify ${type}` };
+        }
+      }
+      if (host === "youtu.be") {
+        const id = url.pathname.split("/").filter(Boolean)[0];
+        if (id) return { provider: "youtube", type: "video", id, url: url.toString(), label: "YouTube" };
+      }
+      if (host.endsWith("youtube.com")) {
+        const id = url.searchParams.get("v");
+        if (id) return { provider: "youtube", type: "video", id, url: url.toString(), label: "YouTube" };
+        const parts = url.pathname.split("/").filter(Boolean);
+        if (parts[0] === "shorts" && parts[1]) {
+          return { provider: "youtube", type: "video", id: parts[1], url: url.toString(), label: "YouTube" };
+        }
+      }
+      return { provider: "link", type: "link", id: "", url: url.toString(), label: host };
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function songEmbed(song) {
+    if (!song) return "";
+    if (song.provider === "spotify") {
+      return `<iframe src="https://open.spotify.com/embed/${song.type || "track"}/${encodeURIComponent(song.id)}?utm_source=generator" height="152" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="A song they left for you"></iframe>`;
+    }
+    if (song.provider === "youtube") {
+      return `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(song.id)}" height="200" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen title="A song they left for you"></iframe>`;
+    }
+    return `<a class="btn btn-paper btn-sm" href="${esc(song.url)}" target="_blank" rel="noreferrer">Open the song ↗</a>`;
+  }
+
+  function scrollToEl(el) {
+    if (!el) return;
+    const y = el.getBoundingClientRect().top + window.scrollY - 20;
+    window.scrollTo({ top: y, behavior: "smooth" });
+  }
+
+  function ready(fn) {
+    if (document.readyState !== "loading") fn();
+    else document.addEventListener("DOMContentLoaded", fn);
+  }
+
+  window.LDG = {
+    MOMENTS,
+    THEMES,
+    AUDIENCE_KEY,
+    $,
+    $$,
+    esc,
+    normalizeAudience,
+    savedAudience,
+    saveAudience,
+    currentAudience,
+    audienceName,
+    momentsFor,
+    momentById,
+    getParam,
+    stampHTML,
+    packGift,
+    unpackGift,
+    buildGiftLink,
+    saveDraft,
+    loadDraft,
+    clearDraft,
+    showToast,
+    wordCount,
+    firstName,
+    parseSongLink,
+    songEmbed,
+    scrollToEl,
+    ready,
+  };
+})();

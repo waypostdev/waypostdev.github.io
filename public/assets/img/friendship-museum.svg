@@ -1,0 +1,57 @@
+<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three small framed portraits of sunsets and hills, hung like a tiny museum">
+  <circle cx="74" cy="70" r="66" fill="#f5c49d" opacity=".6" />
+  <circle cx="332" cy="64" r="54" fill="#f4c979" opacity=".45" />
+  <circle cx="42" cy="122" r="3" fill="#fffaf0" opacity=".85" />
+  <circle cx="356" cy="128" r="2.6" fill="#fffaf0" opacity=".8" />
+  <circle cx="320" cy="38" r="2.2" fill="#fffaf0" opacity=".7" />
+
+  <path d="M0 238C48 218 92 228 140 232C190 236 222 228 262 228C310 228 350 218 400 230V300H0Z" fill="#d8c3de" opacity=".9" />
+  <path d="M0 238C48 218 92 228 140 232C190 236 222 228 262 228C310 228 350 218 400 230" fill="none" stroke="#c9afd4" stroke-width="2" opacity=".8" />
+
+  <ellipse cx="100" cy="234" rx="49" ry="7" fill="#b294bd" opacity=".35" />
+  <ellipse cx="200" cy="238" rx="53" ry="7" fill="#b294bd" opacity=".35" />
+  <ellipse cx="300" cy="234" rx="47" ry="7" fill="#b294bd" opacity=".35" />
+
+  <!-- left frame -->
+  <g>
+    <rect x="58" y="104" width="88" height="126" rx="8" fill="#d96356" />
+    <rect x="58.8" y="104.8" width="86.4" height="124.4" rx="7.4" fill="none" stroke="#c4554a" stroke-width="1.4" opacity=".55" />
+    <rect x="66" y="112" width="72" height="110" rx="4" fill="#fffaf0" />
+    <rect x="72" y="118" width="60" height="74" rx="1.5" fill="#7ba8d8" />
+    <circle cx="102" cy="141" r="15" fill="#f9e9c6" />
+    <path d="M72 172C82 162 92 164 100 170C108 176 117 169 132 161V192H72Z" fill="#87b06a" />
+    <path d="M72 182C84 174 96 178 108 184C118 189 126 181 132 178V192H72Z" fill="#6f9a55" opacity=".55" />
+    <rect x="88" y="205" width="28" height="4" rx="2" fill="#e3d5c1" opacity=".8" />
+  </g>
+
+  <!-- centre frame, raised -->
+  <g>
+    <path d="M200 44L204.1 54.3L215.2 55.1L206.7 62.2L209.4 72.9L200 67L190.6 72.9L193.3 62.2L184.8 55.1L195.9 54.3Z" fill="#fffaf0" stroke="#e9b64a" stroke-width="2" stroke-linejoin="round" />
+    <rect x="152" y="82" width="96" height="152" rx="8" fill="#e9b64a" />
+    <rect x="152.8" y="82.8" width="94.4" height="150.4" rx="7.4" fill="none" stroke="#d6a33c" stroke-width="1.4" opacity=".55" />
+    <rect x="160" y="90" width="80" height="136" rx="4" fill="#fffaf0" />
+    <rect x="166" y="96" width="68" height="104" rx="1.5" fill="#3e4668" />
+    <circle cx="200" cy="129" r="16" fill="#e0776a" />
+    <path d="M166 174C180 160 192 166 202 174C212 182 224 167 234 161V200H166Z" fill="#6d94cf" />
+    <path d="M166 187C180 177 194 181 206 189C216 195 226 185 234 181V200H166Z" fill="#5a80bd" opacity=".55" />
+    <rect x="184" y="210" width="32" height="4" rx="2" fill="#e3d5c1" opacity=".8" />
+  </g>
+
+  <!-- right frame -->
+  <g>
+    <rect x="256" y="106" width="88" height="124" rx="8" fill="#7fa16b" />
+    <rect x="256.8" y="106.8" width="86.4" height="122.4" rx="7.4" fill="none" stroke="#6d8f5a" stroke-width="1.4" opacity=".55" />
+    <rect x="264" y="114" width="72" height="108" rx="4" fill="#fffaf0" />
+    <rect x="270" y="120" width="60" height="72" rx="1.5" fill="#e08073" />
+    <circle cx="300" cy="143" r="15" fill="#f9e9c6" />
+    <path d="M270 174C280 164 292 166 300 172C308 178 318 168 330 162V192H270Z" fill="#6d94cf" />
+    <rect x="286" y="205" width="28" height="4" rx="2" fill="#e3d5c1" opacity=".8" />
+  </g>
+
+  <g fill="#fffaf0">
+    <path d="M46 88l2.6 6.4L55 97l-6.4 2.6L46 106l-2.6-6.4L37 97l6.4-2.6z" opacity=".85" />
+    <path d="M356 150l2 4.8 4.8 2-4.8 2-2 4.8-2-4.8-4.8-2 4.8-2z" opacity=".7" />
+    <circle cx="116" cy="52" r="2.6" opacity=".8" />
+    <circle cx="288" cy="36" r="2.2" opacity=".65" />
+  </g>
+</svg>

@@ -1,0 +1,49 @@
+<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two polaroids and a gold-framed snapshot scattered with a red heart and stars">
+  <circle cx="64" cy="64" r="52" fill="#fffaf0" opacity=".32" />
+  <circle cx="332" cy="68" r="50" fill="#f3ca86" opacity=".5" />
+  <circle cx="106" cy="42" r="2.4" fill="#fffaf0" opacity=".8" />
+  <circle cx="300" cy="32" r="2" fill="#fffaf0" opacity=".7" />
+  <circle cx="368" cy="126" r="2.6" fill="#fffaf0" opacity=".75" />
+
+  <path d="M0 232C52 212 96 224 142 228C196 234 236 220 282 220C330 220 364 212 400 224V300H0Z" fill="#c9b7e4" opacity=".9" />
+  <path d="M0 232C52 212 96 224 142 228C196 234 236 220 282 220C330 220 364 212 400 224" fill="none" stroke="#b9a4d8" stroke-width="2" opacity=".8" />
+
+  <ellipse cx="146" cy="252" rx="72" ry="8" fill="#a38cc7" opacity=".35" />
+  <ellipse cx="282" cy="266" rx="70" ry="8" fill="#a38cc7" opacity=".35" />
+
+  <!-- tilted polaroid -->
+  <g transform="rotate(-8 150 155)">
+    <rect x="76" y="58" width="148" height="184" rx="6" fill="#fffaf0" stroke="#e6d8c4" stroke-width="1.4" />
+    <rect x="88" y="70" width="124" height="108" rx="2" fill="#729ed2" />
+    <circle cx="150" cy="104" r="24" fill="#f8e7c1" />
+    <path d="M88 154C104 138 120 140 134 150C148 160 168 140 212 128V178H88Z" fill="#87af68" />
+    <path d="M88 164C106 152 124 156 140 164C158 172 184 154 212 146V178H88Z" fill="#6f9a55" opacity=".5" />
+    <g stroke="#e08a7e" stroke-width="8" stroke-linecap="round">
+      <path d="M98 196h86" />
+      <path d="M98 210h74" />
+      <path d="M98 224h58" />
+    </g>
+  </g>
+
+  <!-- gold-framed snapshot -->
+  <g transform="rotate(6 280 155)">
+    <rect x="206" y="50" width="148" height="190" rx="9" fill="#f0bd57" />
+    <rect x="206.8" y="50.8" width="146.4" height="188.4" rx="8.4" fill="none" stroke="#dca63f" stroke-width="1.4" opacity=".55" />
+    <rect x="216" y="60" width="128" height="170" rx="4" fill="#fffaf0" />
+    <rect x="224" y="68" width="112" height="96" rx="2" fill="#e17c6e" />
+    <path d="M224 122C242 104 260 138 280 124C296 112 314 118 336 132V164H224Z" fill="#6e97cf" />
+    <g stroke="#8dae74" stroke-width="7" stroke-linecap="round">
+      <path d="M232 180h88" />
+      <path d="M232 192h78" />
+      <path d="M232 204h64" />
+    </g>
+  </g>
+
+  <!-- heart on top -->
+  <path d="M214 68C202 58 194 53 194 45.5C194 40 198 36 203.5 36C207 36 210.5 38 214 41.5C217.5 38 221 36 224.5 36C230 36 234 40 234 45.5C234 53 226 58 214 68Z" fill="#d96356" />
+
+  <!-- gold stars -->
+  <path d="M48 140L51.1 149.7L61.3 149.7L53.1 155.7L56.2 165.3L48 159.4L39.8 165.3L42.9 155.7L34.7 149.7L44.9 149.7Z" fill="#edc169" />
+  <path d="M354 166L356.3 172.9L363.5 172.9L357.6 177.2L359.9 184.1L354 179.8L348.1 184.1L350.4 177.2L344.5 172.9L351.7 172.9Z" fill="#edc169" />
+  <path d="M344 98L345.8 103.2L351 105L345.8 106.8L344 112L342.2 106.8L337 105L342.2 103.2Z" fill="#f4dcaa" />
+</svg>

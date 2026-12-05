@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>A kitty card — Waypost</title>
+  <meta name="description" content="A little cat, carrying a little card, from someone who means it." />
+  <meta name="theme-color" content="#171a33" />
+  <link rel="stylesheet" href="/assets/css/base.css" />
+  <link rel="stylesheet" href="/assets/css/kitty.css" />
+  <link rel="icon" href="/assets/img/waypost-mark.svg" type="image/svg+xml" />
+</head>
+<body class="k-open">
+  <div class="k-stars" aria-hidden="true"></div>
+  <div data-k-city aria-hidden="true"></div>
+
+  <div id="giftRoot" hidden>
+    <header class="k-topbar">
+      <a class="k-mark" href="/" aria-label="Waypost home">
+        <img src="/assets/img/waypost-mark.svg" alt="" width="26" height="26" />
+        <span>waypost</span>
+      </a>
+      <a class="k-top-link" href="/kitty-card/create/">Make your own</a>
+    </header>
+
+    <p class="k-lovehead">From <span id="gateFrom">Sam</span>, with love</p>
+
+    <!-- the gate -->
+    <section class="k-gate" id="gate">
+      <div class="k-gate-scene">
+        <div class="k-petals" id="gatePetals" aria-hidden="true"></div>
+        <span class="k-moon" aria-hidden="true"></span>
+        <img class="k-gate-cat" src="/assets/img/kitty-sit.svg" alt="A ginger cat waiting beside a sealed envelope" />
+        <button class="k-envelope-btn" type="button" id="openBtn" aria-label="Open your kitty card">
+          <img class="k-envelope-img" src="/assets/img/kitty-envelope.svg" alt="" />
+          <span class="k-tap">Tap to open</span>
+        </button>
+        <p class="k-gate-note" id="gateNote">Kitty got a new message for you</p>
+      </div>
+
+      <h1 class="sr-only" id="gateTo">Mia</h1>
+
+      <div class="k-gate-wait" id="waitBox" hidden>
+        <p class="k-gate-kicker">Not yet — Kitty is keeping it safe</p>
+        <p class="k-wait-date" id="waitDate"></p>
+        <p id="waitText">Come back on this day and the card will be here, exactly where it was left.</p>
+      </div>
+    </section>
+
+    <!-- the card -->
+    <section class="k-stage" id="stage" hidden>
+      <div class="k-card-scene" id="cardScene">
+        <div class="k-burst" id="confetti" aria-hidden="true"></div>
+        <div class="k-petals k-petals-stage" id="stagePetals" aria-hidden="true"></div>
+        <span class="k-moon k-moon-card" aria-hidden="true"></span>
+        <img class="k-env-under" src="/assets/img/kitty-envelope.svg" alt="" aria-hidden="true" />
+        <img class="k-scene-cat" src="/assets/img/kitty-sit.svg" alt="A ginger cat peeking over the top of the card" />
+        <div id="stageCard"></div>
+      </div>
+
+      <div class="k-song" id="songBox" hidden>
+        <div class="k-song-head"><span class="note" aria-hidden="true">♪</span> <span id="songHead">They left you a song</span></div>
+        <div id="songEmbed"></div>
+      </div>
+
+      <div class="k-stage-under" id="stageUnder">
+        <div class="k-send-panel">
+          <p class="k-send-kicker">Send love back</p>
+          <button class="k-send-love" type="button" id="replyBtn">Send <span id="sendName">Sam</span> some love</button>
+          <p class="k-under-links">
+            <button class="k-ghost" type="button" id="replayBtn">Read it again</button>
+            <span aria-hidden="true">·</span>
+            <a href="/kitty-card/create/">Make your own</a>
+          </p>
+        </div>
+        <div class="k-paws" aria-hidden="true">
+          <svg viewBox="0 0 220 120" fill="none">
+            <path d="M110 106C80 80 58 66 58 44a24 24 0 0149-9 24 24 0 0149 9c0 22-22 36-46 62z" stroke="#ee9db4" stroke-width="4" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <footer class="k-open-footer">
+      <div class="k-divider"></div>
+      <p>A little message from Kitty. Written by <span id="footFrom">Sam</span>, for <span id="footTo">Mia</span>.</p>
+      <p style="margin-top:8px"><a href="/kitty-card/create/">Make a kitty card for someone →</a></p>
+    </footer>
+  </div>
+
+  <!-- invalid -->
+  <section class="k-invalid" id="invalidGift" hidden>
+    <div>
+      <p class="k-gate-kicker">Lost in the post</p>
+      <h1>This card got lost.</h1>
+      <p>The link looks incomplete, or the card was never sealed properly. Ask the sender for a fresh one — Kitty is very apologetic.</p>
+      <a class="btn" href="/kitty-card/create/" style="background:#f2b5aa;color:#40222b;border:0">Make your own card <span class="arr" aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+  <!-- reply modal -->
+  <div class="k-reply-modal" id="replyModal" aria-hidden="true">
+    <div class="k-reply-box" role="dialog" aria-modal="true" aria-labelledby="replyTitle">
+      <button class="k-reply-close" type="button" data-close-reply aria-label="Close">×</button>
+
+      <div id="replyForm">
+        <p class="eyebrow">The other direction</p>
+        <h2 id="replyTitle">Send one back.</h2>
+        <p class="k-reply-sub" id="replyToLine">Dear Sam,</p>
+        <div class="k-field">
+          <label for="replyBody">Your message</label>
+          <textarea class="k-textarea" id="replyBody" maxlength="600" placeholder="Tell them the thing you'd only say in writing…"></textarea>
+        </div>
+        <div class="k-field">
+          <label for="replyFrom">Your name</label>
+          <input class="k-input" id="replyFrom" type="text" maxlength="40" autocomplete="off" placeholder="Mia" />
+        </div>
+        <div class="k-reply-actions">
+          <button class="k-cancel" type="button" data-close-reply>Not yet</button>
+          <button class="k-continue" type="button" id="replySeal">Seal it <span aria-hidden="true">♥</span></button>
+        </div>
+      </div>
+
+      <div class="k-reply-success" id="replySuccess" hidden>
+        <div class="k-big-heart">♥</div>
+        <h3>Sealed with a meow.</h3>
+        <p>Send this link back to <span id="replySendName">Sam</span>. It's the only copy of your reply.</p>
+        <div class="k-link-row">
+          <input type="text" id="replyLink" readonly aria-label="Your reply link" />
+          <button class="k-copy" type="button" id="copyReply">Copy</button>
+        </div>
+        <a class="k-view-btn" id="openReply" href="#" target="_blank" rel="noreferrer">
+          <span class="play" aria-hidden="true">▶</span> See your reply
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="ldgToast" role="status"></div>
+
+  <script src="/assets/js/gift.js"></script>
+  <script src="/assets/js/kitty.js"></script>
+  <script src="/assets/js/kitty-open.js"></script>
+</body>
+</html>
