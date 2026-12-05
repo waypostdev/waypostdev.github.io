@@ -253,282 +253,8 @@
     return new URLSearchParams(location.search).get(name);
   }
 
-  /* Pull a gift code out of the address, tolerating links that picked up
-     spaces, quotes, a whole pasted URL, or an encoded # on the way. */
-  function parseGiftCode(param) {
-    const name = param || "g";
-    let raw = (location.hash || "").replace(/^#/, "");
-    if (!raw) {
-      const encoded = location.href.match(new RegExp("(?:#|%23)" + name + "=([^&\\s]+)", "i"));
-      if (encoded) raw = encoded[1];
-    }
-    if (!raw) return "";
-    const tagged = raw.match(new RegExp("(?:^|[?&#])" + name + "=([^&\\s]+)"));
-    if (tagged) raw = tagged[1];
-    try {
-      raw = decodeURIComponent(raw);
-    } catch (err) {
-      /* keep the raw value */
-    }
-    return raw.replace(/[\s"'<>]+/g, "");
-  }
-
   function stampHTML(top, bottom, num, cls = "") {
     return `<span class="stamp ${cls}"><span class="stamp-in"><span class="stamp-word">${esc(top)}</span><svg class="stamp-heart" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C6 14.5 1 11 1 6.6A5.3 5.3 0 0112 4a5.3 5.3 0 0111 2.6C23 11 18 14.5 12 21z" fill="currentColor"/></svg><span class="stamp-word">${esc(bottom)}</span><span class="stamp-num">${esc(num)}</span></span></span>`;
-  }
-
-  /* Raw DEFLATE decoder used when the browser has no DecompressionStream
-     (older Safari, some in-app browsers). Adapted from tiny-inflate v1.0.3.
-
-     The MIT License (MIT)
-
-     Copyright (c) 2015-present Devon Govett
-
-     Permission is hereby granted, free of charge, to any person obtaining a copy
-     of this software and associated documentation files (the "Software"), to deal
-     in the Software without restriction, including without limitation the rights
-     to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-     copies of the Software, and to permit persons to whom the Software is
-     furnished to do so, subject to the following conditions:
-
-     The above copyright notice and this permission notice shall be included in all
-     copies or substantial portions of the Software.
-
-     THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-     IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-     FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-     AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-     LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-     SOFTWARE. */
-  const inflateRaw = (function () {
-    const TINF_OK = 0;
-
-    function Tree() {
-      this.table = new Uint16Array(16);
-      this.trans = new Uint16Array(288);
-    }
-
-    function Data(source, dest) {
-      this.source = source;
-      this.sourceIndex = 0;
-      this.tag = 0;
-      this.bitcount = 0;
-      this.dest = dest;
-      this.destLen = 0;
-      this.ltree = new Tree();
-      this.dtree = new Tree();
-    }
-
-    const sltree = new Tree();
-    const sdtree = new Tree();
-    const lengthBits = new Uint8Array(30);
-    const lengthBase = new Uint16Array(30);
-    const distBits = new Uint8Array(30);
-    const distBase = new Uint16Array(30);
-    const clcidx = new Uint8Array([
-      16, 17, 18, 0, 8, 7, 9, 6,
-      10, 5, 11, 4, 12, 3, 13, 2,
-      14, 1, 15,
-    ]);
-    const codeTree = new Tree();
-    const lengths = new Uint8Array(288 + 32);
-    const offs = new Uint16Array(16);
-
-    function buildBitsBase(bits, base, delta, first) {
-      let i, sum;
-      for (i = 0; i < delta; ++i) bits[i] = 0;
-      for (i = 0; i < 30 - delta; ++i) bits[i + delta] = (i / delta) | 0;
-      for (sum = first, i = 0; i < 30; ++i) {
-        base[i] = sum;
-        sum += 1 << bits[i];
-      }
-    }
-
-    function buildFixedTrees(lt, dt) {
-      let i;
-      for (i = 0; i < 7; ++i) lt.table[i] = 0;
-      lt.table[7] = 24;
-      lt.table[8] = 152;
-      lt.table[9] = 112;
-      for (i = 0; i < 24; ++i) lt.trans[i] = 256 + i;
-      for (i = 0; i < 144; ++i) lt.trans[24 + i] = i;
-      for (i = 0; i < 8; ++i) lt.trans[24 + 144 + i] = 280 + i;
-      for (i = 0; i < 112; ++i) lt.trans[24 + 144 + 8 + i] = 144 + i;
-      for (i = 0; i < 5; ++i) dt.table[i] = 0;
-      dt.table[5] = 32;
-      for (i = 0; i < 32; ++i) dt.trans[i] = i;
-    }
-
-    function buildTree(t, lengths, off, num) {
-      let i, sum;
-      for (i = 0; i < 16; ++i) t.table[i] = 0;
-      for (i = 0; i < num; ++i) t.table[lengths[off + i]]++;
-      t.table[0] = 0;
-      for (sum = 0, i = 0; i < 16; ++i) {
-        offs[i] = sum;
-        sum += t.table[i];
-      }
-      for (i = 0; i < num; ++i) {
-        if (lengths[off + i]) t.trans[offs[lengths[off + i]]++] = i;
-      }
-    }
-
-    function getBit(d) {
-      if (!d.bitcount--) {
-        d.tag = d.source[d.sourceIndex++];
-        d.bitcount = 7;
-      }
-      const bit = d.tag & 1;
-      d.tag >>>= 1;
-      return bit;
-    }
-
-    function readBits(d, num, base) {
-      if (!num) return base;
-      while (d.bitcount < 24) {
-        d.tag |= d.source[d.sourceIndex++] << d.bitcount;
-        d.bitcount += 8;
-      }
-      const val = d.tag & (0xffff >>> (16 - num));
-      d.tag >>>= num;
-      d.bitcount -= num;
-      return val + base;
-    }
-
-    function decodeSymbol(d, t) {
-      while (d.bitcount < 24) {
-        d.tag |= d.source[d.sourceIndex++] << d.bitcount;
-        d.bitcount += 8;
-      }
-      let sum = 0;
-      let cur = 0;
-      let len = 0;
-      let tag = d.tag;
-      do {
-        cur = 2 * cur + (tag & 1);
-        tag >>>= 1;
-        ++len;
-        sum += t.table[len];
-        cur -= t.table[len];
-      } while (cur >= 0);
-      d.tag = tag;
-      d.bitcount -= len;
-      return t.trans[sum + cur];
-    }
-
-    function decodeTrees(d, lt, dt) {
-      const hlit = readBits(d, 5, 257);
-      const hdist = readBits(d, 5, 1);
-      const hclen = readBits(d, 4, 4);
-      let i, num, length;
-      for (i = 0; i < 19; ++i) lengths[i] = 0;
-      for (i = 0; i < hclen; ++i) lengths[clcidx[i]] = readBits(d, 3, 0);
-      buildTree(codeTree, lengths, 0, 19);
-      for (num = 0; num < hlit + hdist; ) {
-        const sym = decodeSymbol(d, codeTree);
-        if (sym === 16) {
-          const prev = lengths[num - 1];
-          for (length = readBits(d, 2, 3); length; --length) lengths[num++] = prev;
-        } else if (sym === 17) {
-          for (length = readBits(d, 3, 3); length; --length) lengths[num++] = 0;
-        } else if (sym === 18) {
-          for (length = readBits(d, 7, 11); length; --length) lengths[num++] = 0;
-        } else {
-          lengths[num++] = sym;
-        }
-      }
-      buildTree(lt, lengths, 0, hlit);
-      buildTree(dt, lengths, hlit, hdist);
-    }
-
-    function inflateBlockData(d, lt, dt) {
-      while (true) {
-        /* Stop bad or cut-off links instead of looping past the buffer. */
-        if (d.destLen >= d.dest.length || d.sourceIndex > d.source.length + 8) {
-          throw new Error("Data error");
-        }
-        const sym = decodeSymbol(d, lt);
-        if (sym === 256) return TINF_OK;
-        if (sym < 256) {
-          d.dest[d.destLen++] = sym;
-        } else {
-          const code = sym - 257;
-          const length = readBits(d, lengthBits[code], lengthBase[code]);
-          const dist = decodeSymbol(d, dt);
-          const start = d.destLen - readBits(d, distBits[dist], distBase[dist]);
-          for (let i = start; i < start + length; ++i) {
-            if (d.destLen >= d.dest.length) throw new Error("Data error");
-            d.dest[d.destLen++] = d.dest[i];
-          }
-        }
-      }
-    }
-
-    function inflateUncompressedBlock(d) {
-      while (d.bitcount > 8) {
-        d.sourceIndex--;
-        d.bitcount -= 8;
-      }
-      let length = d.source[d.sourceIndex + 1];
-      length = 256 * length + d.source[d.sourceIndex];
-      let invlength = d.source[d.sourceIndex + 3];
-      invlength = 256 * invlength + d.source[d.sourceIndex + 2];
-      if (length !== (~invlength & 0xffff)) throw new Error("Data error");
-      d.sourceIndex += 4;
-      if (d.destLen + length > d.dest.length) throw new Error("Data error");
-      for (let i = length; i; --i) d.dest[d.destLen++] = d.source[d.sourceIndex++];
-      d.bitcount = 0;
-      return TINF_OK;
-    }
-
-    function uncompress(source, dest) {
-      const d = new Data(source, dest);
-      let bfinal, btype, res;
-      do {
-        bfinal = getBit(d);
-        btype = readBits(d, 2, 0);
-        if (btype === 0) res = inflateUncompressedBlock(d);
-        else if (btype === 1) res = inflateBlockData(d, sltree, sdtree);
-        else if (btype === 2) {
-          decodeTrees(d, d.ltree, d.dtree);
-          res = inflateBlockData(d, d.ltree, d.dtree);
-        } else {
-          res = -3;
-        }
-        if (res !== TINF_OK) throw new Error("Data error");
-      } while (!bfinal);
-      return d.destLen < d.dest.length ? d.dest.slice(0, d.destLen) : d.dest;
-    }
-
-    buildFixedTrees(sltree, sdtree);
-    buildBitsBase(lengthBits, lengthBase, 4, 3);
-    buildBitsBase(distBits, distBase, 2, 1);
-    lengthBits[28] = 0;
-    lengthBase[28] = 258;
-
-    return uncompress;
-  })();
-
-  /* Inflate a deflate-raw payload without knowing its final size. */
-  function inflateJSON(bytes) {
-    const sizes = [
-      Math.max(8192, bytes.length * 8),
-      bytes.length * 32,
-      bytes.length * 128,
-      1 << 20,
-      1 << 23,
-    ];
-    let lastErr = null;
-    for (const size of sizes) {
-      try {
-        const out = inflateRaw(bytes, new Uint8Array(size));
-        return JSON.parse(new TextDecoder().decode(out));
-      } catch (err) {
-        lastErr = err;
-      }
-    }
-    throw lastErr || new Error("Could not read this gift");
   }
 
   function b64urlEncode(bytes) {
@@ -557,14 +283,7 @@
         const cs = new CompressionStream("deflate-raw");
         const stream = new Blob([bytes]).stream().pipeThrough(cs);
         const buffer = await new Response(stream).arrayBuffer();
-        const code = "z" + b64urlEncode(new Uint8Array(buffer));
-        /* Never hand out a link we cannot read back. */
-        try {
-          const back = await unpackGift(code);
-          if (JSON.stringify(back) === json) return code;
-        } catch (err) {
-          /* fall through to plain */
-        }
+        return "z" + b64urlEncode(new Uint8Array(buffer));
       } catch (err) {
         /* fall through to plain */
       }
@@ -574,27 +293,19 @@
 
   async function unpackGift(code) {
     if (!code) throw new Error("Empty gift code");
-    const cleaned = String(code).replace(/^#/, "").replace(/^[gkr]=/, "");
-    const mode = cleaned[0];
-    const data = cleaned.slice(1).replace(/[\s]+/g, "");
-    const bytes = b64urlDecode(data);
+    const mode = code[0];
+    const data = code.slice(1);
+    let bytes = b64urlDecode(data);
     if (mode === "z") {
-      if (typeof DecompressionStream !== "undefined") {
-        try {
-          const ds = new DecompressionStream("deflate-raw");
-          const stream = new Blob([bytes]).stream().pipeThrough(ds);
-          const buffer = await new Response(stream).arrayBuffer();
-          return JSON.parse(new TextDecoder().decode(new Uint8Array(buffer)));
-        } catch (err) {
-          /* Older Safari and some in-app browsers: decode it ourselves. */
-        }
-      }
-      return inflateJSON(bytes);
+      if (typeof DecompressionStream === "undefined") throw new Error("This browser cannot open compressed links");
+      const ds = new DecompressionStream("deflate-raw");
+      const stream = new Blob([bytes]).stream().pipeThrough(ds);
+      const buffer = await new Response(stream).arrayBuffer();
+      bytes = new Uint8Array(buffer);
+    } else if (mode !== "j") {
+      throw new Error("Unknown gift format");
     }
-    if (mode === "j") {
-      return JSON.parse(new TextDecoder().decode(bytes));
-    }
-    throw new Error("Unknown gift format");
+    return JSON.parse(new TextDecoder().decode(bytes));
   }
 
   async function buildGiftLink(pageBase, gift) {
@@ -740,7 +451,6 @@
     momentsFor,
     momentById,
     getParam,
-    parseGiftCode,
     stampHTML,
     packGift,
     unpackGift,

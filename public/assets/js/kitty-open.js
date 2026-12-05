@@ -7,7 +7,6 @@
   const { $ } = LDG;
 
   function parseHash() {
-    if (LDG.parseGiftCode) return LDG.parseGiftCode("k");
     const raw = (location.hash || "").replace(/^#/, "");
     if (!raw) return "";
     return new URLSearchParams(raw).get("k") || "";
@@ -141,12 +140,6 @@
       openReply: $("#openReply"),
       replySendName: $("#replySendName"),
     };
-
-    /* A click selects the whole reply link, so a manual copy never loses the end. */
-    if (els.replyLink) {
-      els.replyLink.addEventListener("focus", () => els.replyLink.select());
-      els.replyLink.addEventListener("click", () => els.replyLink.select());
-    }
 
     root.hidden = false;
     invalid.hidden = true;
