@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Write your letters — Waypost</title>
+  <meta name="description" content="Choose the moments, write a letter for each, add roses or a song, and let the bunny carry them in one private link. Free to make and send." />
+  <link rel="stylesheet" href="/assets/css/base.css" />
+  <link rel="stylesheet" href="/assets/css/letters.css" />
+  <link rel="icon" href="/assets/img/waypost-mark.svg" type="image/svg+xml" />
+</head>
+<body class="letter-page theme-bunny" data-theme="bunny">
+  <header class="flow-nav">
+    <div class="wrap inner">
+      <a class="nav-back" href="/bunny-letters/">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="nav-back-label">Save &amp; exit</span>
+      </a>
+      <a class="brand" href="/" aria-label="Waypost home">
+        <img class="brand-mark" src="/assets/img/waypost-mark.svg" alt="" width="30" height="30" />
+        <span class="brand-word">waypost</span>
+      </a>
+      <div class="flow-center" aria-hidden="true">
+        <span class="flow-dot is-on" data-dot="0"></span>
+        <span class="flow-dot" data-dot="1"></span>
+        <span class="flow-dot" data-dot="2"></span>
+        <span class="flow-dot" data-dot="3"></span>
+      </div>
+      <div class="nav-actions">
+        <span class="saved-note" id="savedNote">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Draft saves on this device
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="flow-main">
+    <div class="wrap">
+
+      <!-- STEP 0 — MOMENTS -->
+      <section class="step is-active" id="stepMoments" data-step="0">
+        <div class="step-head">
+          <div>
+            <p class="eyebrow">Step one</p>
+            <h1>Which moments?</h1>
+          </div>
+          <p class="step-aside"><strong>1 to 10 letters</strong>Pick the days you'd want to be there for. One is enough to start — you can add more any time before you seal them.</p>
+        </div>
+        <div class="moment-grid" id="writeMomentGrid" aria-live="polite"></div>
+        <div class="moment-bar">
+          <div class="count"><strong id="writeMomentCount">0</strong><span>of 10 chosen <em>· one minimum</em></span></div>
+          <div class="bar-actions">
+            <span class="hint" id="writeMomentHint">Choose the moments they'll need you most.</span>
+            <button class="btn" id="momentsNext" type="button" disabled><span id="momentsNextLabel">Choose a moment</span> <span class="arr" aria-hidden="true">→</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 1 — NAMES -->
+      <section class="step" id="stepNames" data-step="1">
+        <div class="step-head">
+          <div>
+            <p class="eyebrow">Step two</p>
+            <h1>Who is this for?</h1>
+          </div>
+          <p class="step-aside"><strong>It's their name on the envelope.</strong>Use the name you actually call them. The one that shows up in your phone at 1 a.m.</p>
+        </div>
+        <div class="names-grid">
+          <div class="name-card float-a">
+            <span class="nc-label">A little parcel for</span>
+            <p class="nc-to" id="ncTo">Someone far away</p>
+            <div class="nc-line"></div>
+            <p class="nc-from" id="ncFrom">all my love, me</p>
+            <span class="nc-stamp" id="ncStamp"></span>
+            <div class="nc-bottom"><span>Waypost</span><span id="ncCount">5 letters</span></div>
+          </div>
+          <div class="name-form">
+            <div class="field">
+              <label for="toName">Their name <span>· who opens this?</span></label>
+              <input id="toName" type="text" maxlength="40" autocomplete="off" placeholder="Mia" />
+              <p class="hint">This is printed on every envelope and letter.</p>
+            </div>
+            <div class="field">
+              <label for="fromName">Your name <span>· who is it from?</span></label>
+              <input id="fromName" type="text" maxlength="40" autocomplete="off" placeholder="Sam" />
+              <p class="hint">They'll see it at the bottom of every letter.</p>
+            </div>
+            <div class="note">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.6 12.2l2.3 2.3 4.5-4.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Only the person with the link can open the letters. No account, no app, no expiry.</span>
+            </div>
+            <div class="flow-actions" style="margin-top:2px">
+              <button class="btn-back" type="button" data-back="0">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Back to moments
+              </button>
+              <div class="right"><button class="btn" id="namesNext" type="button">Write the letters <span class="arr" aria-hidden="true">→</span></button></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 2 — COMPOSE -->
+      <section class="step" id="stepCompose" data-step="2">
+        <div class="compose-head">
+          <div>
+            <p class="eyebrow">Step three</p>
+            <h1>Write the letters.</h1>
+          </div>
+          <div class="chips">
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16v12H4z" stroke="currentColor" stroke-width="1.6"/><path d="M4 7l8 6 8-6" stroke="currentColor" stroke-width="1.6"/></svg> To <span class="chip-name" id="chipTo">Mia</span></span>
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20s-7-4.5-7-9a4 4 0 017-2.6A4 4 0 0119 11c0 4.5-7 9-7 9z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg> From <span class="chip-name" id="chipFrom">Sam</span></span>
+            <button class="chip" type="button" id="editNames" style="cursor:pointer">Edit</button>
+          </div>
+        </div>
+        <div class="compose-grid">
+          <aside class="letter-rail">
+            <h2>Their letters <span id="railCount">1 / 5</span></h2>
+            <div class="progress"><i id="railProgress"></i></div>
+            <div class="rail-list" id="railList"></div>
+            <div class="rail-add">
+              Need another moment? <button class="text-link" type="button" id="addMoment">Add one</button>
+              <p style="margin-top:8px">Up to ten. Any more and the envelopes get jealous.</p>
+            </div>
+          </aside>
+
+          <div class="desk">
+            <div class="desk-top">
+              <div class="desk-title">
+                <span class="mini-seal">♥</span>
+                <div>
+                  <h3 id="deskMoment">Open when you miss me</h3>
+                  <p>Letter <span id="deskNo">1</span> of <span id="deskTotal">5</span> · <span id="deskStatus">not written yet</span></p>
+                </div>
+              </div>
+              <div class="desk-actions">
+                <span class="text-link muted-link" id="deskTo">Dear Mia</span>
+              </div>
+            </div>
+
+            <div class="writing-paper">
+              <span class="wp-label">Open when</span>
+              <h2 class="wp-title" id="wpTitle">you miss me</h2>
+              <span class="wp-stamp" id="wpStamp"></span>
+              <p class="wp-dear">Dear <span id="wpDear">Mia</span>,</p>
+              <textarea id="letterBody" placeholder="Write it the way you'd say it out loud…" spellcheck="true"></textarea>
+              <div class="wp-foot">
+                <span class="wp-sign">all my love, <span id="wpSign">Sam</span></span>
+                <span class="wp-count" id="wpCount">0 words</span>
+              </div>
+            </div>
+
+            <div class="idea-row">
+              <div class="left">
+                <button class="idea-btn" type="button" id="ideasBtn">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.6 10.8c.5.4.8 1 .8 1.6V16h5.6v-.6c0-.6.3-1.2.8-1.6A6 6 0 0012 3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+                  Need ideas?
+                </button>
+                <span>It's okay to start badly. It has to sound like you.</span>
+              </div>
+              <span class="tiny" id="autosaveNote" style="letter-spacing:.08em;text-transform:uppercase;color:var(--brown);opacity:.6">Autosaved</span>
+            </div>
+
+            <div class="extras">
+              <button class="extra" type="button" id="rosesBtn" aria-pressed="false">
+                <span class="extra-icon">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21c0-5 2-8 6-9-2 5-4 7-6 9zM12 21c0-5-2-8-6-9 2 5 4 7 6 9z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 21V9" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="6" r="3" stroke="currentColor" stroke-width="1.5"/></svg>
+                </span>
+                <span class="extra-copy"><b>Add roses</b><span id="rosesSub">A bunch left on their sill</span></span>
+                <span class="extra-add">+</span>
+              </button>
+              <button class="extra" type="button" id="songBtn" aria-pressed="false">
+                <span class="extra-icon">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 18V6l10-2v12" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" stroke="currentColor" stroke-width="1.6"/><circle cx="16.5" cy="16" r="2.5" stroke="currentColor" stroke-width="1.6"/></svg>
+                </span>
+                <span class="extra-copy"><b>Add a song</b><span id="songSub">Something to play while they read</span></span>
+                <span class="extra-add">+</span>
+              </button>
+            </div>
+
+            <div class="desk-foot">
+              <button class="remove" type="button" id="removeLetter">Remove this letter</button>
+              <div class="right">
+                <button class="btn" type="button" id="nextLetter">Next letter <span class="arr" aria-hidden="true">→</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 3 — READY -->
+      <section class="step" id="stepReady" data-step="3">
+        <div class="ready-head">
+          <p class="eyebrow is-centered">Step four</p>
+          <h1>Their letters are ready.</h1>
+          <p>Have one last read. When you're happy, seal them and we'll make one private link you can send however you like.</p>
+        </div>
+        <div class="ready-grid">
+          <div class="ready-preview">
+            <div class="rp-eyebrow"><span>Sealed set · <span id="rpCount">5 letters</span></span><span id="rpDate">For Mia</span></div>
+            <div class="rp-stage">
+              <div class="env-stack" id="envStack"></div>
+            </div>
+            <p class="rp-caption" id="rpCaption">Five envelopes, one for each moment.</p>
+            <div class="rp-actions">
+              <button class="btn btn-ghost btn-sm" type="button" id="previewBtn">Open the link</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-back="2">Change the words</button>
+            </div>
+          </div>
+
+          <div class="checkout" id="checkout">
+            <div class="co-price">
+              <div>
+                <h2>Seal the set</h2>
+                <p class="co-sub">Free to make. One private link. No subscription, no surprises.</p>
+              </div>
+              <span class="co-free-badge">Free</span>
+            </div>
+            <ul class="co-features">
+              <li><svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="coFeature1">Five sealed letters, each labelled for its moment</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>One private link — no account needed to open</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Roses and songs included, because of course</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>They can write back — it lands in your hands</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Yours to edit until you send it</span></li>
+            </ul>
+            <div class="co-timing">
+              <div class="seg" role="group" aria-label="When should the link go live?">
+                <button type="button" class="is-on" data-timing="now">Send it now</button>
+                <button type="button" data-timing="date">Pick a day</button>
+              </div>
+              <div class="co-date" id="coDateWrap">
+                <label for="coDate">The link opens on</label>
+                <input id="coDate" type="date" />
+              </div>
+            </div>
+            <div class="co-cta">
+              <button class="btn btn-block" type="button" id="sealBtn">Seal &amp; get the link <span class="arr" aria-hidden="true">→</span></button>
+              <p class="co-fine">Free, always. No card, no checkout — just one link to send.</p>
+            </div>
+
+            <div class="sealed-banner">
+              <div class="seal">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <h3>Sealed with love.</h3>
+              <p id="sealedSub">Your letters are ready to send.</p>
+            </div>
+            <div class="link-box" id="linkBox" hidden>
+              <label>Your private link</label>
+              <div class="link-row">
+                <input id="giftLink" type="text" readonly />
+                <button class="copy-btn" type="button" id="copyLink">Copy</button>
+              </div>
+              <p class="link-note">Send it however you like — text, DM, a note in their bag. Anyone with the link can open the letters, so keep it between you.</p>
+              <a class="link-preview" id="openPreview" href="#" target="_blank" rel="noreferrer">See what they'll see
+                <svg viewBox="0 0 24 24" fill="none"><path d="M7 17L17 7M9 7h8v8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            </div>
+            <div class="ready-note">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+              <span id="readyNoteText">Your draft stays in this browser. You can close this tab and come back to finish.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ideas modal -->
+  <div class="modal" id="ideasModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="ideasTitle">
+      <button class="modal-close" type="button" data-close-modal aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <p class="eyebrow" style="margin-bottom:4px">A few openings</p>
+      <h3 id="ideasTitle">Need a first line?</h3>
+      <p class="sub">Steal one, then make it yours. The best letters are specific and a little silly.</p>
+      <div class="idea-list" id="ideaList"></div>
+      <p class="tiny" style="margin-top:16px;color:var(--ink-soft)">Clicking adds it to the letter. You can edit it after.</p>
+    </div>
+  </div>
+
+  <!-- song modal -->
+  <div class="modal" id="songModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="songTitle">
+      <button class="modal-close" type="button" data-close-modal aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <p class="eyebrow" style="margin-bottom:4px">A song for this letter</p>
+      <h3 id="songTitle">What should be playing?</h3>
+      <p class="sub">Paste a Spotify or YouTube link. It'll sit on a little radio beside the letter.</p>
+      <div class="field">
+        <label for="songUrl">Song link</label>
+        <input id="songUrl" type="url" placeholder="https://open.spotify.com/track/…" />
+      </div>
+      <div class="field">
+        <label for="songNote">A note about it <span style="font-weight:600;color:var(--ink-soft)">· optional</span></label>
+        <input id="songNote" type="text" maxlength="80" placeholder="Our kitchen song" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost btn-sm" type="button" id="removeSong">Remove song</button>
+        <button class="btn btn-sm" type="button" id="saveSong">Add the song <span class="arr" aria-hidden="true">→</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="ldgToast" role="status"></div>
+
+  <script src="/assets/js/gift.js"></script>
+  <script src="/assets/js/letters-write.js"></script>
+</body>
+</html>

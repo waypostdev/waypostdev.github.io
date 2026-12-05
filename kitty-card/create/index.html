@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Make a Kitty Card — Waypost</title>
+  <meta name="description" content="Pick an occasion, write a few words, and Kitty will carry your card to their screen. Free to make and send." />
+  <link rel="stylesheet" href="/assets/css/base.css" />
+  <link rel="stylesheet" href="/assets/css/kitty.css" />
+  <link rel="icon" href="/assets/img/waypost-mark.svg" type="image/svg+xml" />
+</head>
+<body class="k-flow">
+  <header class="k-flow-nav">
+    <div class="wrap inner">
+      <button class="k-back" type="button" id="backBtn">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span id="backLabel">Back</span>
+      </button>
+      <a class="k-brand-mini" href="/kitty-card/" aria-label="Waypost kitty card">
+        <img class="k-brand-mark" src="/assets/img/waypost-mark.svg" alt="" width="26" height="26" />
+        <span>waypost</span>
+      </a>
+      <div class="k-dots" id="dots" aria-hidden="true">
+        <i class="is-on is-now"></i><i></i><i></i><i></i>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- STEP 1 -->
+    <section class="k-shell" id="step1">
+      <div class="k-head">
+        <span class="k-chip"><span class="emoji" aria-hidden="true">🐾</span> A small card, a small walk</span>
+        <h1>What's the occasion?</h1>
+        <p class="k-sub">Pick one. Or refuse to have a reason — Kitty respects that.</p>
+      </div>
+
+      <div class="k-occ-grid" id="occGrid"></div>
+
+      <div class="k-custom-row" id="customRow" hidden>
+        <input class="k-input" id="customInput" type="text" maxlength="42" placeholder="Name the occasion — “the day the offer came through”" />
+        <button class="btn" type="button" id="customGo">Use it <span class="arr" aria-hidden="true">→</span></button>
+      </div>
+
+      <p class="k-made-note">No account needed · takes about a minute</p>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="k-shell" id="step2" hidden>
+      <div class="k-head">
+        <span class="k-chip" id="step2Chip"><span class="emoji" id="step2Emoji" aria-hidden="true">💗</span> <span id="step2Label">Just because</span></span>
+        <h1>Who is it for?</h1>
+      </div>
+
+      <div class="k-field">
+        <label for="toInput">Their first name</label>
+        <input class="k-input" id="toInput" type="text" maxlength="28" placeholder="Who's it for?" autocomplete="off" />
+      </div>
+      <div class="k-field">
+        <label for="fromInput">Your name</label>
+        <input class="k-input" id="fromInput" type="text" maxlength="28" placeholder="Who's it from?" autocomplete="off" />
+      </div>
+
+      <button class="k-continue" type="button" id="toMsgBtn">Continue <span aria-hidden="true">→</span></button>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="k-compose-grid" id="step3" hidden>
+      <div class="k-compose-main">
+        <div class="k-head">
+          <div class="k-compose-head">
+            <span class="k-chip"><span class="emoji" id="chipEmoji" aria-hidden="true">💗</span> <span id="chipLabel">Just because</span></span>
+            <span class="k-chip"><span aria-hidden="true">✎</span> <span id="forChip">For Mia, from Sam</span></span>
+          </div>
+          <h1>What would you like to say?</h1>
+        </div>
+
+        <div class="k-field" style="margin-bottom:10px">
+          <div class="k-field-label">
+            <span>Write your message</span>
+            <button class="k-preview-link" type="button" id="previewBtn">Preview</button>
+          </div>
+          <textarea class="k-textarea" id="msgInput" maxlength="300" placeholder="Write a message for Mia…"></textarea>
+          <div class="k-compose-extra">
+            <span id="count">0/300</span>
+            <span>Short is good. Kitty reads slowly.</span>
+          </div>
+          <p class="k-error" id="msgError" hidden>Give it a few words first — even three will do.</p>
+        </div>
+
+        <div class="k-rows">
+          <div class="k-row" id="songRow">
+            <button class="k-row-btn" type="button" id="songBtn" aria-expanded="false">
+              <span class="k-row-ico" aria-hidden="true">💿</span>
+              <span class="k-row-txt"><strong>Add a song</strong><small>It plays under the card</small></span>
+              <span class="k-row-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="k-row-body" id="songBody" hidden>
+              <div class="k-custom-row" style="margin-top:0">
+                <input class="k-input" id="songInput" type="url" placeholder="Paste a Spotify or YouTube link" />
+                <button class="btn btn-sm" type="button" id="songSave">Add</button>
+              </div>
+              <p class="k-row-hint" id="songHint">One link. No autoplay — they press play when they're ready.</p>
+              <p class="k-row-hint" id="songSaved" hidden></p>
+            </div>
+          </div>
+
+          <div class="k-row is-open" id="themeRow">
+            <button class="k-row-btn" type="button" id="themeBtn" aria-expanded="true">
+              <span class="k-row-ico" aria-hidden="true">🎨</span>
+              <span class="k-row-txt"><strong>Choose a theme for them</strong><small>Eight ways to set the scene</small></span>
+              <span class="k-row-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="k-row-body" id="themeBody">
+              <div class="k-theme-strip" id="themeStrip" role="group" aria-label="Card themes"></div>
+              <p class="k-theme-note" id="themeNote"></p>
+            </div>
+          </div>
+
+          <div class="k-row" id="ideasRow">
+            <button class="k-row-btn" type="button" id="ideasBtn" aria-expanded="false">
+              <span class="k-row-ico" aria-hidden="true">✏️</span>
+              <span class="k-row-txt"><strong>Stuck on words?</strong><small>Kitty has a few ready to borrow</small></span>
+              <span class="k-row-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="k-row-body" id="ideasBody" hidden>
+              <div class="k-idea-list" id="ideaList"></div>
+            </div>
+          </div>
+
+          <div class="k-row" id="howRow">
+            <button class="k-row-btn" type="button" id="howBtn" aria-expanded="false">
+              <span class="k-row-ico" aria-hidden="true">💡</span>
+              <span class="k-row-txt"><strong>How it lands</strong><small>What happens after you send it</small></span>
+              <span class="k-row-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="k-row-body" id="howBody" hidden>
+              <p class="k-row-hint" style="margin:0 0 6px">They open one private link. The card rises into view, Kitty holds the heart, and your message arrives word by word. No account, no app, no expiry.</p>
+              <p class="k-row-hint" style="margin:0">If a song is attached, a small player waits underneath. They choose when to press it.</p>
+            </div>
+          </div>
+        </div>
+
+        <button class="k-continue" type="button" id="readyBtn">Continue <span aria-hidden="true">→</span></button>
+      </div>
+
+      <aside class="k-aside" id="asidePreview">
+        <div class="k-aside-label"><span>Their card, so far</span><button type="button" id="asidePreviewBtn">Open preview</button></div>
+        <div id="liveCard"></div>
+        <p class="k-aside-note">it updates as you type ♡</p>
+      </aside>
+    </section>
+
+    <!-- STEP 4 -->
+    <section class="k-ready-grid" id="step4" hidden>
+      <div class="k-ready-preview" id="readyCard"></div>
+
+      <div class="k-ready-main">
+        <div class="k-head">
+          <span class="k-chip"><span class="emoji" id="readyEmoji" aria-hidden="true">💗</span> <span id="readyOcc">Just because</span></span>
+          <h1>Their card is ready</h1>
+          <p class="k-sub" id="readySub">One small cat. One very specific message.</p>
+        </div>
+
+        <div class="k-panel">
+          <div class="k-panel-title"><span class="ico" aria-hidden="true">🎁</span> See it as they will</div>
+          <p class="k-panel-sub">A private preview, just for you.</p>
+          <button class="k-view-btn" type="button" id="playBtn">
+            <span class="play" aria-hidden="true">▶</span>
+            <span id="playLabel">See how Mia will open it</span>
+          </button>
+        </div>
+
+        <div class="k-panel">
+          <div class="k-panel-title"><span class="ico" aria-hidden="true">📬</span> How it reaches them</div>
+          <p class="k-panel-sub">You send them the link.</p>
+          <button class="k-choice is-sel" type="button" data-choice="link">
+            <span class="radio" aria-hidden="true"></span>
+            <span><strong>I'll share the link</strong><small>The clean card and its link, right after you make it.</small></span>
+          </button>
+          <button class="k-choice" type="button" data-choice="date">
+            <span class="radio" aria-hidden="true"></span>
+            <span><strong>Let Kitty surprise them 💌</strong><small>Send it right away, or hold it for a special day.</small></span>
+          </button>
+          <div class="k-date-row" id="dateRow" hidden>
+            <input class="k-input" type="date" id="dateInput" />
+            <p class="k-row-hint">Kitty will keep it behind a waiting screen until this day.</p>
+          </div>
+        </div>
+
+        <div class="k-summary">
+          <div class="price is-free">Free<small>no card, no subscription</small></div>
+          <button class="k-buy" type="button" id="buyBtn">Send it to Mia · Free</button>
+        </div>
+        <p class="k-checkout-note">Your card link is ready the moment you seal it.<br />No account. No app. It stays open as long as they need it.</p>
+
+        <div class="k-paid" id="paidBox" hidden>
+          <div class="k-big-heart" aria-hidden="true">♥</div>
+          <h3>It's on its way.</h3>
+          <p id="paidSub">Kitty has the card. Send them the link, or keep it safe for the right moment.</p>
+          <div class="k-link-row">
+            <input type="text" id="giftLink" readonly aria-label="Your private card link" />
+            <button class="k-copy" type="button" id="copyLink">Copy</button>
+          </div>
+          <div class="k-paid-actions">
+            <a class="btn btn-paper" id="openPreview" target="_blank" rel="noreferrer">Open the card ↗</a>
+          </div>
+          <p class="k-made-note">This link is the only copy. Send it to them, or keep it somewhere safe.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="k-modal" id="previewModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="k-modal-box">
+      <div class="k-modal-head">
+        <strong id="modalTitle">What they'll see</strong>
+        <button type="button" data-close-modal aria-label="Close preview">×</button>
+      </div>
+      <div class="k-modal-stage">
+        <div id="modalCard"></div>
+      </div>
+      <div class="k-modal-foot">
+        <button class="k-modal-replay" type="button" id="modalReplay">↻ Play again</button>
+        <button class="k-modal-close" type="button" data-close-modal>Love it 💗</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/assets/js/gift.js"></script>
+  <script src="/assets/js/kitty.js"></script>
+  <script src="/assets/js/kitty-create.js"></script>
+</body>
+</html>

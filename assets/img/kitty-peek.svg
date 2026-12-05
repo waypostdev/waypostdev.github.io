@@ -1,0 +1,54 @@
+<svg viewBox="0 0 400 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A cream cat peeking over the edge of a card">
+  <defs>
+    <linearGradient id="peek-fur" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#fffdf8"/>
+      <stop offset="1" stop-color="#f7e8d8"/>
+    </linearGradient>
+    <linearGradient id="peek-heart" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#eda9a1"/>
+      <stop offset="1" stop-color="#d97f79"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ears -->
+  <path d="M136 132c-12-38 1-60 24-34l22 32z" fill="url(#peek-fur)" stroke="#6b4f3a" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M264 132c12-38-1-60-24-34l-22 32z" fill="url(#peek-fur)" stroke="#6b4f3a" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M146 124c-6-21 0-32 11-18l11 20z" fill="#f3c2bd"/>
+  <path d="M254 124c6-21 0-32-11-18l-11 20z" fill="#f3c2bd"/>
+
+  <!-- head -->
+  <circle cx="200" cy="172" r="80" fill="url(#peek-fur)" stroke="#6b4f3a" stroke-width="2.8"/>
+
+  <!-- eyes -->
+  <ellipse cx="172" cy="168" rx="9" ry="11.5" fill="#2e2a38"/>
+  <ellipse cx="228" cy="168" rx="9" ry="11.5" fill="#2e2a38"/>
+  <circle cx="175" cy="163.5" r="3.3" fill="#fffdf8"/>
+  <circle cx="231" cy="163.5" r="3.3" fill="#fffdf8"/>
+  <circle cx="169" cy="174" r="1.6" fill="#fffdf8" opacity=".8"/>
+  <circle cx="225" cy="174" r="1.6" fill="#fffdf8" opacity=".8"/>
+
+  <!-- blush -->
+  <ellipse cx="150" cy="190" rx="13" ry="6.5" fill="#f4b9b3" opacity=".6"/>
+  <ellipse cx="250" cy="190" rx="13" ry="6.5" fill="#f4b9b3" opacity=".6"/>
+
+  <!-- nose + mouth -->
+  <path d="M194 190h12l-6 7z" fill="#d98b86" stroke="#b56d69" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M200 197v5m0 0c-2.6 5.5-8.5 5.5-10 1m10-1c2.6 5.5 8.5 5.5 10 1" fill="none" stroke="#6b4f3a" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- whiskers -->
+  <g stroke="#6b4f3a" stroke-width="1.5" stroke-linecap="round" opacity=".5">
+    <path d="M128 186l-28-6M128 195l-29 4M272 186l28-6M272 195l29 4"/>
+  </g>
+
+  <!-- paws -->
+  <ellipse cx="104" cy="234" rx="46" ry="26" fill="url(#peek-fur)" stroke="#6b4f3a" stroke-width="2.6"/>
+  <ellipse cx="296" cy="234" rx="46" ry="26" fill="url(#peek-fur)" stroke="#6b4f3a" stroke-width="2.6"/>
+  <g stroke="#c9a794" stroke-width="1.6" stroke-linecap="round" opacity=".8">
+    <path d="M92 244v-12M104 246v-14M116 244v-12"/>
+    <path d="M284 244v-12M296 246v-14M308 244v-12"/>
+  </g>
+
+  <!-- heart in paws -->
+  <path d="M200 236c-13-12-24-19-24-29a11 11 0 0124-3 11 11 0 0124 3c0 10-11 17-24 29z" fill="url(#peek-heart)" stroke="#6b4f3a" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M186 210c2-3 6-4 9-2" fill="none" stroke="#fff6ef" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+</svg>

@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Your letters — Waypost</title>
+  <meta name="description" content="A set of sealed letters, one for each moment. Open the one you need." />
+  <meta name="robots" content="noindex" />
+  <link rel="stylesheet" href="/assets/css/base.css" />
+  <link rel="stylesheet" href="/assets/css/letters.css" />
+  <link rel="icon" href="/assets/img/waypost-mark.svg" type="image/svg+xml" />
+</head>
+<body class="recipient-page theme-open" data-theme="open">
+
+  <header class="flow-nav gift-top">
+    <div class="wrap inner">
+      <a class="brand" href="/" aria-label="Waypost home">
+        <img class="brand-mark" src="/assets/img/waypost-mark.svg" alt="" width="30" height="30" />
+        <span class="brand-word">waypost</span>
+      </a>
+      <span class="gift-badge" id="giftBadge">A gift, sealed with love</span>
+      <div class="nav-actions">
+        <a class="btn btn-paper btn-sm" href="/open-when-letters/">Make your own <span class="arr" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main id="giftRoot" hidden>
+    <section class="ow-stage" id="openStage" hidden>
+      <div class="ow-window-wrap">
+        <div class="night-window ow-window" id="owScene" aria-label="A closed window at night"></div>
+        <button class="ow-tool ow-bring" type="button" id="owBringAll" hidden>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M4 6.5v11l7.5-5.5zM12.5 6.5v11l7.5-5.5z"/></svg>
+          <span>Bring them all</span>
+        </button>
+        <button class="ow-tool ow-replay" type="button" id="owReplay" hidden aria-label="Watch the delivery again">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2.3 6.7"/><path d="M4 4v6h6"/></svg>
+        </button>
+      </div>
+      <div class="ow-copy">
+        <h1 class="ow-name" id="owName">You,</h1>
+        <p class="ow-sub" id="owSub">Letters from someone</p>
+        <div class="ow-ornament" id="owOrnament" aria-hidden="true">
+          <svg viewBox="0 0 160 18" fill="none">
+            <path d="M2 9c20-6 42-6 60 0" stroke="currentColor" stroke-width="0.8" stroke-linecap="round"/>
+            <path d="M158 9c-20-6-42-6-60 0" stroke="currentColor" stroke-width="0.8" stroke-linecap="round"/>
+            <path d="M68 9h6M86 9h6" stroke="currentColor" stroke-width="0.8" stroke-linecap="round"/>
+            <path d="M80 5.6l3.4 3.4L80 12.4 76.6 9z" fill="#a8433a" opacity="0.85"/>
+          </svg>
+        </div>
+        <div class="ow-actions">
+          <button class="ldg-brass ow-open" type="button" id="owOpen">
+            <span class="ldg-screw" aria-hidden="true"></span>
+            <span class="ow-open-label">Open the window</span>
+            <span class="ldg-screw" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+      <div class="ow-shelf">
+        <div class="envelope-grid" id="owGrid"></div>
+      </div>
+    </section>
+
+    <section class="recipient-intro" id="bunnyIntro" hidden>
+      <div class="wrap inner">
+        <div>
+          <p class="eyebrow" id="introEyebrow">A gift from Sam</p>
+          <h1>Hey <em id="introTo">Mia</em>.<br />Open when.</h1>
+          <p class="lede" id="introLede">Sam wrote you five letters and sealed each one with a moment. When the day finds you, open the one that fits. There's no right order and no rush.</p>
+          <div class="recipient-from">
+            <span class="avatar" id="fromAvatar">S</span>
+            <span>From <b id="fromName">Sam</b> · <span id="fromCount">5 letters</span>, sealed with love</span>
+          </div>
+          <div class="recipient-actions">
+            <button class="btn" type="button" id="openFirst">Open the first envelope <span class="arr" aria-hidden="true">→</span></button>
+            <a class="btn btn-ghost" href="#letters">See all the envelopes</a>
+          </div>
+          <p class="count-note" style="margin-top:14px">No account. No app. Nothing to keep up with.</p>
+        </div>
+        <div class="recipient-art">
+          <div class="frame">
+            <span class="r-stamp" id="rStamp"></span>
+            <div id="recipientArt" class="night-window" aria-label="A closed window at night"></div>
+            <p class="r-caption" id="artCaption">delivered by swallow,<br />straight to you.</p>
+          </div>
+          <div class="r-seal" id="rSeal">SEALED<br />WITH LOVE</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="letters-section" id="letters">
+      <div class="wrap">
+        <div class="letters-bar">
+          <div>
+            <p class="eyebrow">The whole set</p>
+            <h2 style="margin-top:8px">Your little shelf.</h2>
+          </div>
+          <div class="meta"><span><b id="gridCount">5</b> letters</span><span>·</span><span>open them in any order</span></div>
+        </div>
+        <div class="envelope-grid" id="envelopeGrid"></div>
+      </div>
+    </section>
+
+    <section class="reply-band">
+      <div class="wrap inner">
+        <div>
+          <p class="eyebrow" style="margin-bottom:12px">The other direction</p>
+          <h2>You don't have to be the only one writing.</h2>
+          <p>Write one back and seal it. <span id="replyNameInline">Sam</span> gets a private link with your words — no account needed on either side.</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:22px;flex-wrap:wrap">
+          <span class="seal-icon">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16v12H4z" stroke="currentColor" stroke-width="1.5"/><path d="M4 7l8 6 8-6" stroke="currentColor" stroke-width="1.5"/><path d="M9 15.5c1-1.6 2-2 2-2s1 .4 2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </span>
+          <button class="btn" type="button" id="replyBtn">Write a reply <span class="arr" aria-hidden="true">→</span></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section class="invalid-state" id="invalidGift" hidden>
+    <div class="invalid-card">
+      <div class="seal">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16v12H4z" stroke="currentColor" stroke-width="1.6"/><path d="M4 7l8 6 8-6" stroke="currentColor" stroke-width="1.6"/></svg>
+      </div>
+      <p class="eyebrow is-centered">Nothing inside</p>
+      <h1>This envelope is empty.</h1>
+      <p>The link is missing its letters — it may have been copied only halfway. Ask whoever sent it for the whole link, or write a set of your own.</p>
+      <div class="hero-actions" style="justify-content:center">
+        <a class="btn" href="/open-when-letters/write/">Write your own <span class="arr" aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="/">All gifts</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="foot-bottom" style="border-top:0;padding-top:0">
+        <span>© 2026 Waypost. Free to make, free to send. No accounts, no expiry.</span>
+        <span id="footTheme">Open when letters · delivered by swallow</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- the sealed letter -->
+  <div class="reader" id="reader" aria-hidden="true" role="dialog" aria-modal="true" aria-label="A letter">
+    <div class="reader-bg" data-close-reader></div>
+    <button class="reader-close" type="button" id="readerClose" aria-label="Close the letter">
+      <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+    <div class="reader-stage">
+      <div class="rv">
+        <div class="rv-sealed" id="rvSealed">
+          <div class="rv-envelope" id="rvEnvelope">
+            <div class="rv-env-back" aria-hidden="true"></div>
+            <div class="rv-env-paper" aria-hidden="true"></div>
+            <div class="rv-env-front" aria-hidden="true"></div>
+            <div class="rv-flap" aria-hidden="true">
+              <span class="rv-flap-out"></span>
+              <span class="rv-flap-in"></span>
+            </div>
+            <span class="rv-peek" id="rvPeek" aria-hidden="true">…when you miss me</span>
+            <div class="rv-postmark" aria-hidden="true">
+              <svg viewBox="0 0 60 60" fill="none">
+                <circle cx="30" cy="30" r="21" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2.4 2.4"/>
+                <circle cx="30" cy="30" r="15" stroke="currentColor" stroke-width="0.8"/>
+                <path d="M18 30h24M30 18v24" stroke="currentColor" stroke-width="0.8" opacity="0.7"/>
+                <path d="M11 21c4-2 9-3 14-3M11 39c4 2 9 3 14 3" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+              </svg>
+            </div>
+            <span class="rv-stamp" id="rvStamp"></span>
+            <div class="rv-seal" aria-hidden="true">
+              <svg viewBox="0 0 24 22"><path d="M12 21C6 14.5 1 11 1 6.6A5.3 5.3 0 0112 4a5.3 5.3 0 0111 2.6C23 11 18 14.5 12 21z" fill="currentColor"/></svg>
+            </div>
+            <span class="rv-env-when">Open when<b id="rvWhen">you miss me</b></span>
+          </div>
+          <div class="rv-ask" id="rvAsk">
+            <p class="rv-q">Is it time?</p>
+            <button class="rv-open" type="button" id="rvOpenIt">Open it</button>
+            <button class="rv-notyet" type="button" id="rvNotYet">Not yet</button>
+          </div>
+        </div>
+        <div class="rv-letter letter-view" id="rvLetter">
+          <div class="letter-sheet" id="letterSheet">
+            <div class="ls-top">
+              <span class="ls-moment" id="lvMoment">Open when you miss me</span>
+              <span class="ls-stamp" id="lvStamp"></span>
+            </div>
+            <p class="ls-dear">Dear <span id="lvDear">Mia</span>,</p>
+            <div class="letter-body" id="lvBody"></div>
+            <div class="letter-roses" id="lvRoses" hidden></div>
+            <div id="lvRadio"></div>
+            <span class="letter-sign">all my love, <span id="lvSign">Sam</span></span>
+            <div class="letter-foot">
+              <span class="lf-note" id="lvFoot">Sealed with love · delivered by swallow</span>
+              <span class="lf-ps" id="lvPS">keep this one</span>
+            </div>
+          </div>
+          <button class="rv-fold" type="button" id="rvFold">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9l8-5 8 5M4 9v10h16V9M4 9l8 6 8-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Fold it
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- reply modal -->
+  <div class="modal" id="replyModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-panel reply-panel" role="dialog" aria-modal="true" aria-labelledby="replyTitle">
+      <button class="modal-close" type="button" data-close-modal aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <div id="replyForm">
+        <p class="eyebrow" style="margin-bottom:4px">The other direction</p>
+        <h3 id="replyTitle">Write back.</h3>
+        <p class="rp-to" id="replyToLine">Dear Sam,</p>
+        <p class="sub" id="replyContext">About the letter for when you miss me.</p>
+        <div class="field">
+          <label for="replyBody">Your letter</label>
+          <textarea id="replyBody" placeholder="Tell them the thing you'd only say in writing…"></textarea>
+        </div>
+        <div class="field">
+          <label for="replyFrom">Your name</label>
+          <input id="replyFrom" type="text" maxlength="40" autocomplete="off" placeholder="Mia" />
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost btn-sm" type="button" data-close-modal>Not yet</button>
+          <button class="btn btn-sm" type="button" id="replySeal">Seal the reply <span class="arr" aria-hidden="true">→</span></button>
+        </div>
+      </div>
+      <div class="reply-success" id="replySuccess" hidden>
+        <div class="seal">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h3>Sealed and ready.</h3>
+        <p>Send this link back to <span id="replySendName">Sam</span>. It's the only copy of your reply.</p>
+        <div class="link-box reply-link-box">
+          <label>Your reply link</label>
+          <div class="link-row">
+            <input id="replyLink" type="text" readonly />
+            <button class="copy-btn" type="button" id="copyReply">Copy</button>
+          </div>
+        </div>
+        <a class="link-preview" id="openReply" href="#" target="_blank" rel="noreferrer">See your reply
+          <svg viewBox="0 0 24 24" fill="none"><path d="M7 17L17 7M9 7h8v8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="ldgToast" role="status"></div>
+
+  <script src="/assets/js/gift.js"></script>
+  <script src="/assets/js/letters-window.js"></script>
+  <script src="/assets/js/letters-open.js"></script>
+</body>
+</html>
