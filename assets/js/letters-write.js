@@ -83,6 +83,7 @@
       previewBtn: $("#previewBtn"),
     };
 
+    if (LDG.freshNavigation && LDG.freshNavigation()) LDG.clearDraft(themeKey);
     const draft = LDG.loadDraft(themeKey) || {};
     const urlMoments = (LDG.getParam("moments") || "")
       .split(",")
