@@ -44,6 +44,7 @@
       wpDear: $("#wpDear"),
       body: $("#letterBody"),
       wpSign: $("#wpSign"),
+      wpSignWord: $("#wpSignWord"),
       wpCount: $("#wpCount"),
       autosave: $("#autosaveNote"),
       rosesBtn: $("#rosesBtn"),
@@ -61,6 +62,7 @@
       coDateWrap: $("#coDateWrap"),
       coDate: $("#coDate"),
       sealBtn: $("#sealBtn"),
+      sealedTitle: $("#sealedTitle"),
       sealedSub: $("#sealedSub"),
       linkBox: $("#linkBox"),
       giftLink: $("#giftLink"),
@@ -105,6 +107,8 @@
       sealed: !!(draft.sealed || draft.paid),
       link: draft.link || "",
     };
+
+    if (els.sealedTitle) els.sealedTitle.textContent = `${LDG.signOff(audience).sealed}.`;
 
     let current = Math.max(0, state.moments.findIndex((id) => !letterFor(id).body && !letterFor(id).roses && !letterFor(id).song));
     if (current < 0) current = 0;
@@ -240,8 +244,9 @@
     function updateNamePreview() {
       const to = state.names.to.trim();
       const from = state.names.from.trim();
+      const sign = LDG.signOff(state.aud);
       els.ncTo.textContent = to || "Someone far away";
-      els.ncFrom.textContent = from ? `all my love, ${from}` : "all my love, me";
+      els.ncFrom.textContent = from ? `${sign.letter}, ${from}` : `${sign.letter}, me`;
       els.ncCount.textContent = `${state.moments.length} ${state.moments.length === 1 ? "letter" : "letters"}`;
       els.chipTo.textContent = to || "them";
       els.chipFrom.textContent = from || "you";
@@ -328,6 +333,7 @@
       els.wpTitle.textContent = m.label;
       els.wpDear.textContent = LDG.firstName(state.names.to);
       els.wpSign.textContent = state.names.from || "me";
+      if (els.wpSignWord) els.wpSignWord.textContent = LDG.signOff(state.aud).letter;
       els.body.value = l.body;
       els.body.placeholder = m.ideas && m.ideas[0] ? m.ideas[0] : "Write it the way you'd say it out loud…";
       els.wpCount.textContent = `${LDG.wordCount(l.body)} ${LDG.wordCount(l.body) === 1 ? "word" : "words"}`;

@@ -44,6 +44,7 @@
 
     const themeKey = reply.th === "bunny" ? "bunny" : reply.th === "kitty" ? "kitty" : "open";
     const meta = THEME_META[themeKey];
+    const sign = LDG.signOff(reply.aud);
     document.body.classList.add(meta.cls);
 
     const from = String(reply.from || "They").trim();
@@ -63,6 +64,8 @@
     $("#replyTo").textContent = LDG.firstName(to);
     $("#replyBodyText").textContent = reply.b;
     $("#replyFrom").textContent = from;
+    $("#replySignWord").textContent = sign.letter;
+    $("#replyFoot").textContent = `${sign.sealed} · sent back to you`;
     $("#replyCTA").href = meta.write;
     $("#replyCTA").innerHTML = themeKey === "kitty"
       ? `Make a kitty card <span class="arr" aria-hidden="true">→</span>`

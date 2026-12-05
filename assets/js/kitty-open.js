@@ -31,6 +31,7 @@
       occ: custom ? "custom" : String(g.occ || "just-because"),
       customOccasion: custom ? String(g.customOccasion || g.occLabel || "") : "",
       occLabel: String(g.occLabel || ""),
+      aud: LDG.normalizeAudience(g.aud),
       th: K.themeById(g.th).id,
       to: String(g.to || "you"),
       from: String(g.from || "me"),
@@ -99,6 +100,7 @@
 
     const toName = LDG.firstName(gift.to);
     const fromName = String(gift.from || "someone").trim();
+    const sign = LDG.signOff(gift.aud);
     const occLabel = K.occasionLabel(gift);
     document.title = `For ${toName} — a kitty card`;
 
@@ -106,6 +108,7 @@
       gate: $("#gate"),
       gateTo: $("#gateTo"),
       gateFrom: $("#gateFrom"),
+      gateSign: $("#gateSign"),
       gateNote: $("#gateNote"),
       gatePetals: $("#gatePetals"),
       openBtn: $("#openBtn"),
@@ -143,6 +146,7 @@
 
     els.gateTo.textContent = toName;
     els.gateFrom.textContent = fromName;
+    if (els.gateSign) els.gateSign.textContent = sign.card;
     els.sendName.textContent = fromName;
     fillPetals(els.gatePetals, 16);
     fillPetals(els.stagePetals, 10);
@@ -238,7 +242,7 @@
       els.replyFrom.value = toName === "you" ? "" : toName;
       els.replyToLine.textContent = `Dear ${fromName},`;
       els.replySeal.disabled = false;
-      els.replySeal.innerHTML = 'Seal it <span aria-hidden="true">♥</span>';
+      els.replySeal.innerHTML = `Seal it <span aria-hidden="true">${sign.heart}</span>`;
     }
 
     function openReply() {
@@ -285,6 +289,7 @@
           v: 1,
           k: "reply",
           th: "kitty",
+          aud: gift.aud,
           from,
           to: fromName,
           label: "the kitty card",
@@ -298,11 +303,11 @@
         els.replyForm.hidden = true;
         els.replySuccess.hidden = false;
         els.replySeal.disabled = false;
-        els.replySeal.innerHTML = 'Seal it <span aria-hidden="true">♥</span>';
+        els.replySeal.innerHTML = `Seal it <span aria-hidden="true">${sign.heart}</span>`;
         LDG.showToast("Sealed. Send the link back to them.");
       } catch (err) {
         els.replySeal.disabled = false;
-        els.replySeal.innerHTML = 'Seal it <span aria-hidden="true">♥</span>';
+        els.replySeal.innerHTML = `Seal it <span aria-hidden="true">${sign.heart}</span>`;
         LDG.showToast("Something went wrong sealing that. Try again.");
       }
     });
