@@ -755,6 +755,13 @@
       inputTimer = setTimeout(saveLetter, 350);
     });
 
+    /* The body saves 350 ms after the last keystroke. Anything that reads the
+       letters — sealing, copying, previewing — has to flush that first. */
+    function flushLetter() {
+      clearTimeout(inputTimer);
+      saveLetter();
+    }
+
     function autosize() {
       els.body.style.height = "auto";
       els.body.style.height = Math.max(260, els.body.scrollHeight) + "px";
@@ -1055,6 +1062,7 @@
 
     els.previewBtn.addEventListener("click", async () => {
       const w = window.open("about:blank", "_blank");
+      flushLetter();
       const link = await makeLink(false);
       showLink(link);
       if (w) w.location.href = link;
@@ -1066,8 +1074,12 @@
     els.giftLink.addEventListener("click", () => els.giftLink.select());
 
     els.copyLink.addEventListener("click", async () => {
-      const value = els.giftLink.value;
+      /* Build the link from the letters as they are right now, so a video or
+         song added a moment ago can never be left out of the copied link. */
+      if (state.sealed) flushLetter();
+      const value = state.sealed ? await makeLink(false, true) : els.giftLink.value;
       if (!value) return;
+      if (state.sealed) showLink(value);
       try {
         await navigator.clipboard.writeText(value);
       } catch (err) {
@@ -1078,6 +1090,18 @@
       setTimeout(() => (els.copyLink.textContent = "Copy"), 1800);
       LDG.showToast("Link copied. Go make someone's day.");
     });
+
+    if (els.openPreview) {
+      els.openPreview.addEventListener("click", async (event) => {
+        if (!state.sealed) return;
+        event.preventDefault();
+        flushLetter();
+        const link = await makeLink(false, true);
+        showLink(link);
+        const w = window.open(link, "_blank", "noopener");
+        if (!w) location.href = link;
+      });
+    }
 
     $$("[data-back]").forEach((btn) => {
       btn.addEventListener("click", () => {
