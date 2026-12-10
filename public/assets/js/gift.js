@@ -381,35 +381,104 @@
     return String(name || "").trim().split(/\s+/)[0] || "you";
   }
 
+  function spotifyTarget(url) {
+    const parts = url.pathname.split("/").filter(Boolean);
+    const at = parts.findIndex((part) =>
+      ["track", "album", "playlist", "episode", "show", "artist"].includes(part)
+    );
+    if (at >= 0 && parts[at + 1]) return { type: parts[at], id: parts[at + 1] };
+    return null;
+  }
+
   function parseSongLink(raw) {
-    const value = String(raw || "").trim();
+    let value = String(raw || "").trim();
     if (!value) return null;
+    if (!/^https?:\/\//i.test(value)) {
+      if (!/^[\w.-]+\.[a-z]{2,}(?:[/:?#]|$)/i.test(value)) return null;
+      value = "https://" + value;
+    }
+    let url;
     try {
-      const url = new URL(value);
-      const host = url.hostname.replace(/^www\./, "");
-      if (host === "open.spotify.com") {
-        const parts = url.pathname.split("/").filter(Boolean);
-        const type = parts[0];
-        const id = parts[1];
-        if (id && ["track", "album", "playlist", "episode"].includes(type)) {
-          return { provider: "spotify", type, id, url: url.toString(), label: `Spotify ${type}` };
-        }
-      }
-      if (host === "youtu.be") {
-        const id = url.pathname.split("/").filter(Boolean)[0];
-        if (id) return { provider: "youtube", type: "video", id, url: url.toString(), label: "YouTube" };
-      }
-      if (host.endsWith("youtube.com")) {
-        const id = url.searchParams.get("v");
-        if (id) return { provider: "youtube", type: "video", id, url: url.toString(), label: "YouTube" };
-        const parts = url.pathname.split("/").filter(Boolean);
-        if (parts[0] === "shorts" && parts[1]) {
-          return { provider: "youtube", type: "video", id: parts[1], url: url.toString(), label: "YouTube" };
-        }
-      }
-      return { provider: "link", type: "link", id: "", url: url.toString(), label: host };
+      url = new URL(value);
     } catch (err) {
       return null;
+    }
+    if (!/^https?:$/.test(url.protocol)) return null;
+    const host = url.hostname.replace(/^www\./, "").toLowerCase();
+    if (host === "open.spotify.com") {
+      const target = spotifyTarget(url);
+      if (target) {
+        return { provider: "spotify", type: target.type, id: target.id, url: url.toString(), label: `Spotify ${target.type}` };
+      }
+      return { provider: "spotify-short", type: "link", id: "", url: url.toString(), label: "Spotify" };
+    }
+    if (host === "spotify.link" || host === "spotify.app.link") {
+      /* The mobile share sheet hands out these short links. They carry no
+         track id, so the reader expands them through Spotify's oEmbed API. */
+      return { provider: "spotify-short", type: "link", id: "", url: url.toString(), label: "Spotify" };
+    }
+    if (host === "music.apple.com" || host.endsWith(".music.apple.com")) {
+      return { provider: "apple", type: "song", id: "", url: url.toString(), label: "Apple Music" };
+    }
+    if (host === "soundcloud.com" || host.endsWith(".soundcloud.com")) {
+      return { provider: "soundcloud", type: "song", id: "", url: url.toString(), label: "SoundCloud" };
+    }
+    if (host === "deezer.com" || host.endsWith(".deezer.com")) {
+      const match = url.pathname.match(/\/(track|album|playlist)\/(\d+)/);
+      if (match) {
+        return { provider: "deezer", type: match[1], id: match[2], url: url.toString(), label: "Deezer" };
+      }
+    }
+    if (/\.(mp3|m4a|aac|wav|ogg|oga|opus|flac)$/i.test(url.pathname)) {
+      return { provider: "audio", type: "audio", id: "", url: url.toString(), label: "Audio file" };
+    }
+    if (host === "youtu.be") {
+      const id = url.pathname.split("/").filter(Boolean)[0];
+      if (id) return { provider: "youtube", type: "video", id, url: url.toString(), label: "YouTube" };
+    }
+    if (host === "youtube.com" || host.endsWith(".youtube.com")) {
+      const id =
+        url.searchParams.get("v") ||
+        (url.pathname.match(/\/(?:shorts|embed|live)\/([\w-]{6,})/) || [])[1] ||
+        "";
+      if (id) return { provider: "youtube", type: "video", id, url: url.toString(), label: "YouTube" };
+    }
+    return { provider: "link", type: "link", id: "", url: url.toString(), label: host };
+  }
+
+  /* Short Spotify links are opaque; its oEmbed endpoint is CORS-open and
+     follows them, so the reader can turn one into a real embed URL. */
+  async function resolveSong(song) {
+    if (!song) return null;
+    let current = song;
+    if (!current.provider || current.provider === "link") {
+      const parsed = parseSongLink(current.url);
+      if (parsed && parsed.provider !== "link") {
+        current = { ...current, provider: parsed.provider, type: parsed.type, id: parsed.id };
+      }
+    }
+    if (current.provider !== "spotify-short" && !(current.provider === "spotify" && !current.id)) {
+      return current;
+    }
+    try {
+      const res = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(current.url)}`, {
+        mode: "cors",
+      });
+      if (!res.ok) return current;
+      const data = await res.json();
+      const source = String(data.iframe_url || data.html || "");
+      const match = source.match(/\/embed\/(track|album|playlist|episode|show|artist)\/([A-Za-z0-9]+)/);
+      if (!match) return current;
+      return {
+        ...current,
+        provider: "spotify",
+        type: match[1],
+        id: match[2],
+        title: data.title || "",
+        height: Number(data.height) || 152,
+      };
+    } catch (err) {
+      return current;
     }
   }
 
@@ -459,13 +528,52 @@
 
   function songEmbed(song) {
     if (!song) return "";
-    if (song.provider === "spotify") {
-      return `<iframe src="https://open.spotify.com/embed/${song.type || "track"}/${encodeURIComponent(song.id)}?utm_source=generator" height="152" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="A song they left for you"></iframe>`;
+    let item = song;
+    if (!item.provider || item.provider === "link") {
+      const parsed = parseSongLink(item.url);
+      if (parsed && parsed.provider !== "link") {
+        item = { ...item, provider: parsed.provider, type: parsed.type, id: parsed.id };
+      }
     }
-    if (song.provider === "youtube") {
-      return `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(song.id)}" height="200" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen title="A song they left for you"></iframe>`;
+    if (item.provider === "spotify-short") {
+      return `<div class="r-embed-pending" data-spotify-url="${esc(item.url)}">Tuning the radio…</div>`;
     }
-    return `<a class="btn btn-paper btn-sm" href="${esc(song.url)}" target="_blank" rel="noreferrer">Open the song ↗</a>`;
+    if (item.provider === "spotify" && item.id) {
+      const height = Number(item.height) || 152;
+      return `<iframe src="https://open.spotify.com/embed/${esc(item.type || "track")}/${encodeURIComponent(item.id)}?utm_source=generator" height="${height}" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="A song they left for you"></iframe>`;
+    }
+    if (item.provider === "youtube" && item.id) {
+      return `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(item.id)}?autoplay=1&rel=0" height="200" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen title="A song they left for you"></iframe>`;
+    }
+    if (item.provider === "apple") {
+      const src = item.url.replace(
+        /^https?:\/\/(?:geo\.|embed\.)?music\.apple\.com\//i,
+        "https://embed.music.apple.com/"
+      );
+      const height = /[?&]i=|\/song\//.test(item.url) ? 175 : 450;
+      const join = src.includes("?") ? "&" : "?";
+      return `<iframe src="${esc(src + join + "theme=auto")}" height="${height}" loading="lazy" allow="autoplay *; encrypted-media *; clipboard-write" title="A song they left for you"></iframe>`;
+    }
+    if (item.provider === "soundcloud") {
+      const src =
+        "https://w.soundcloud.com/player/?url=" +
+        encodeURIComponent(item.url) +
+        "&color=%23c96f5f&auto_play=true&hide_related=true&show_comments=false&show_user=true&show_reposts=false&visual=false";
+      return `<iframe src="${esc(src)}" height="166" loading="lazy" allow="autoplay" title="A song they left for you"></iframe>`;
+    }
+    if (item.provider === "deezer" && item.id) {
+      return `<iframe src="https://widget.deezer.com/widget/dark/${esc(item.type || "track")}/${encodeURIComponent(item.id)}" height="220" loading="lazy" allow="autoplay; encrypted-media" title="A song they left for you"></iframe>`;
+    }
+    if (item.provider === "audio") {
+      return `<audio controls autoplay preload="metadata" src="${esc(item.url)}">Your browser can’t play this audio. <a href="${esc(item.url)}" target="_blank" rel="noreferrer">Open the file</a>.</audio>`;
+    }
+    let host = "the web";
+    try {
+      host = new URL(item.url).hostname.replace(/^www\./, "");
+    } catch (err) {
+      /* keep the generic label */
+    }
+    return `<p class="r-embed-note">This song only plays on ${esc(host)}.</p><a class="btn btn-paper btn-sm" href="${esc(item.url)}" target="_blank" rel="noreferrer">Open it on ${esc(host)} ↗</a>`;
   }
 
   function scrollToEl(el) {
@@ -508,6 +616,7 @@
     firstName,
     parseSongLink,
     parseVideoLink,
+    resolveSong,
     songEmbed,
     scrollToEl,
     ready,
