@@ -413,6 +413,50 @@
     }
   }
 
+  /* A video travels inside the gift link as a URL, never as a file — a clip
+     is far too big to fit in a link. YouTube, Vimeo and TikTok get players;
+     a direct video URL gets a plain <video>; anything else is a link out. */
+  function parseVideoLink(raw) {
+    let value = String(raw || "").trim();
+    if (!value) return null;
+    if (!/^https?:\/\//i.test(value)) {
+      if (!/^[\w.-]+\.[a-z]{2,}(?:[/:?#]|$)/i.test(value)) return null;
+      value = "https://" + value;
+    }
+    let url;
+    try {
+      url = new URL(value);
+    } catch (err) {
+      return null;
+    }
+    if (!/^https?:$/.test(url.protocol)) return null;
+    const host = url.hostname.replace(/^www\./, "").toLowerCase();
+    if (host === "youtu.be") {
+      const id = url.pathname.split("/").filter(Boolean)[0] || "";
+      if (id) return { provider: "youtube", id, url: url.toString(), label: "YouTube video", portrait: false };
+    }
+    if (host === "youtube.com" || host.endsWith(".youtube.com")) {
+      const id =
+        url.searchParams.get("v") ||
+        (url.pathname.match(/\/(?:shorts|embed|live)\/([\w-]{6,})/) || [])[1] ||
+        "";
+      if (id) return { provider: "youtube", id, url: url.toString(), label: "YouTube video", portrait: false };
+    }
+    if (host === "vimeo.com" || host.endsWith(".vimeo.com")) {
+      const id = (url.pathname.match(/(\d{5,})/) || [])[1] || "";
+      if (id) return { provider: "vimeo", id, url: url.toString(), label: "Vimeo video", portrait: false };
+    }
+    if (host === "tiktok.com" || host.endsWith(".tiktok.com")) {
+      const id = (url.pathname.match(/\/video\/(\d{6,})/) || [])[1] || "";
+      if (id) return { provider: "tiktok", id, url: url.toString(), label: "TikTok video", portrait: true };
+      return { provider: "link", id: "", url: url.toString(), label: "TikTok link", portrait: true };
+    }
+    if (/\.(mp4|webm|ogv|mov|m4v)$/i.test(url.pathname)) {
+      return { provider: "file", id: "", url: url.toString(), label: "Video", portrait: false };
+    }
+    return { provider: "link", id: "", url: url.toString(), label: host, portrait: false };
+  }
+
   function songEmbed(song) {
     if (!song) return "";
     if (song.provider === "spotify") {
@@ -463,6 +507,7 @@
     wordCount,
     firstName,
     parseSongLink,
+    parseVideoLink,
     songEmbed,
     scrollToEl,
     ready,

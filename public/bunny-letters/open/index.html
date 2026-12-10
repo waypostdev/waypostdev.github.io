@@ -7,7 +7,7 @@
   <meta name="description" content="A set of sealed letters, carried by bunny. Open the one you need." />
   <meta name="robots" content="noindex" />
   <link rel="stylesheet" href="/assets/css/base.css" />
-  <link rel="stylesheet" href="/assets/css/letters.css?v=20261209a" />
+  <link rel="stylesheet" href="/assets/css/letters.css?v=20261210a" />
   <link rel="icon" href="/assets/img/waypost-mark.svg" type="image/svg+xml" />
 </head>
 <body class="recipient-page theme-bunny" data-theme="bunny">
@@ -150,6 +150,13 @@
             <p class="ls-dear">Dear <span id="lvDear">Mia</span>,</p>
             <div class="letter-body" id="lvBody"></div>
             <div class="letter-photo" id="lvPhoto" hidden><img id="lvPhotoImg" alt="A photo left with this letter"></div>
+            <div class="letter-video" id="lvVideo" hidden>
+              <button class="letter-video-card" id="lvVideoCard" type="button">
+                <span class="lv-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M9 6.2v11.6l9.4-5.8L9 6.2z" fill="currentColor"/></svg></span>
+                <span class="letter-video-copy"><b id="lvVideoTitle">A video for you</b><span id="lvVideoNote">Tap to play</span></span>
+              </button>
+              <div class="letter-video-frame" id="lvVideoFrame" hidden></div>
+            </div>
             <div class="letter-roses" id="lvRoses" hidden></div>
             <div id="lvRadio"></div>
             <span class="letter-sign"><span id="lvSignWord">all my best</span>, <span id="lvSign">Sam</span></span>
@@ -214,8 +221,8 @@
 
   <div class="toast" id="ldgToast" role="status"></div>
 
-  <script src="/assets/js/gift.js?v=20261205c"></script>
+  <script src="/assets/js/gift.js?v=20261210a"></script>
   <script src="/assets/js/letters-window.js"></script>
-  <script src="/assets/js/letters-open.js?v=20261209a"></script>
+  <script src="/assets/js/letters-open.js?v=20261210a"></script>
 </body>
 </html>
