@@ -1495,6 +1495,11 @@
   border-color: var(--pink);
   background: rgba(242, 201, 194, 0.14);
 }
+
+.video-slot.is-drag {
+  border-color: var(--pink);
+  background: rgba(242, 201, 194, 0.2);
+}
 .video-thumb.has-video {
   background: var(--pink);
   border-color: var(--pink);

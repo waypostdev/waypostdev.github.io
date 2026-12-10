@@ -58,6 +58,7 @@
       videoSub: $("#videoSub"),
       videoInput: $("#videoInput"),
       videoAdd: $("#videoAdd"),
+      videoFile: $("#videoFile"),
       videoRemove: $("#videoRemove"),
       autosave: $("#autosaveNote"),
       rosesBtn: $("#rosesBtn"),
@@ -401,6 +402,47 @@
     }
 
     /* ---------------------------------------------------------------- video */
+    /* Device files can't ride inside the gift link, so the videos we host live
+       in /assets/media. A pasted file (or its Windows path) is matched to its
+       hosted copy by name, then by exact byte size. */
+    let videoLibrary = null;
+    function loadVideoLibrary() {
+      if (!videoLibrary) {
+        videoLibrary = fetch("/assets/media/library.json?v=20261210", { cache: "no-store" })
+          .then((res) => (res.ok ? res.json() : { videos: [] }))
+          .catch(() => ({ videos: [] }));
+      }
+      return videoLibrary;
+    }
+
+    function fileLabel(value) {
+      const raw = String(value || "").trim().replace(/^["']|["']$/g, "");
+      let name = raw.split(/[\\/]/).pop() || "";
+      try {
+        name = decodeURIComponent(name);
+      } catch (err) {}
+      return name;
+    }
+
+    async function hostedVideoFor(name, bytes) {
+      const library = await loadVideoLibrary();
+      const items = Array.isArray(library.videos) ? library.videos : [];
+      const wanted = fileLabel(name).toLowerCase();
+      if (wanted) {
+        const byName = items.find((item) => String(item.name || "").toLowerCase() === wanted);
+        if (byName) return byName;
+      }
+      if (bytes) {
+        const bySize = items.find((item) => Number(item.bytes) === Number(bytes));
+        if (bySize) return bySize;
+      }
+      return null;
+    }
+
+    function hostedVideoUrl(item) {
+      return new URL(item.url, window.location.origin).href;
+    }
+
     function renderVideo() {
       if (!els.videoSlot) return;
       const l = letterFor(state.moments[current]);
@@ -423,8 +465,40 @@
       persist();
     }
 
-    function addVideo(raw) {
-      const parsed = LDG.parseVideoLink(raw);
+    async function addVideoFile(file) {
+      if (!file) return false;
+      const looksVideo = /^video\//.test(file.type) || /\.(mp4|m4v|mov|webm)$/i.test(file.name || "");
+      if (!looksVideo) {
+        LDG.showToast("That file isn’t a video.");
+        return false;
+      }
+      const item = await hostedVideoFor(file.name, file.size);
+      if (!item) {
+        LDG.showToast("That video isn’t hosted yet — paste a video link instead.");
+        return false;
+      }
+      setVideo(hostedVideoUrl(item));
+      LDG.showToast("Video added. It will open with the letter.");
+      return true;
+    }
+
+    async function addVideo(raw) {
+      const value = String(raw || "").trim();
+      if (!value) {
+        LDG.showToast("Paste a video link, or choose a video file.");
+        if (els.videoInput) els.videoInput.focus();
+        return;
+      }
+      if (!/^https?:\/\//i.test(value)) {
+        const item = await hostedVideoFor(value);
+        if (item) {
+          setVideo(hostedVideoUrl(item));
+          if (els.videoInput) els.videoInput.value = "";
+          LDG.showToast("Video added. It will open with the letter.");
+          return;
+        }
+      }
+      const parsed = LDG.parseVideoLink(value);
       if (!parsed) {
         LDG.showToast("Paste a full video link that starts with https://");
         if (els.videoInput) els.videoInput.focus();
@@ -443,8 +517,37 @@
           addVideo(els.videoInput.value);
         }
       });
-      els.videoInput.addEventListener("paste", () => {
+      els.videoInput.addEventListener("paste", (event) => {
+        const files = event.clipboardData && event.clipboardData.files;
+        if (files && files.length) return;
         setTimeout(() => addVideo(els.videoInput.value), 0);
+      });
+    }
+
+    if (els.videoFile) {
+      els.videoFile.addEventListener("change", () => {
+        const file = els.videoFile.files && els.videoFile.files[0];
+        els.videoFile.value = "";
+        addVideoFile(file);
+      });
+    }
+
+    if (els.videoSlot) {
+      ["dragenter", "dragover"].forEach((name) => {
+        els.videoSlot.addEventListener(name, (event) => {
+          event.preventDefault();
+          els.videoSlot.classList.add("is-drag");
+        });
+      });
+      ["dragleave", "dragend", "drop"].forEach((name) => {
+        els.videoSlot.addEventListener(name, (event) => {
+          event.preventDefault();
+          els.videoSlot.classList.remove("is-drag");
+        });
+      });
+      els.videoSlot.addEventListener("drop", (event) => {
+        const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+        if (file) addVideoFile(file);
       });
     }
 
@@ -578,7 +681,9 @@
       });
       els.photoSlot.addEventListener("drop", (event) => {
         const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
-        if (file) addPhoto(file);
+        if (!file) return;
+        if (/^video\//.test(file.type)) addVideoFile(file);
+        else addPhoto(file);
       });
     }
 
@@ -587,6 +692,18 @@
       const data = event.clipboardData;
       if (!data) return;
       const files = Array.from(data.files || []);
+      let video = files.find((file) => /^video\//.test(file.type)) || null;
+      if (!video) {
+        const entry = Array.from(data.items || []).find(
+          (item) => item.kind === "file" && /^video\//.test(item.type)
+        );
+        if (entry) video = entry.getAsFile();
+      }
+      if (video) {
+        event.preventDefault();
+        addVideoFile(video);
+        return;
+      }
       let image = files.find((file) => /^image\//.test(file.type)) || null;
       if (!image) {
         const item = Array.from(data.items || []).find(
