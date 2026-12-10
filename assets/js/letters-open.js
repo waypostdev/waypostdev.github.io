@@ -89,6 +89,7 @@
             roses: !!(l.r != null ? l.r : l.roses),
             song: normalizeSong(l.s || l.song),
             photo: String(l.p || l.photo || ""),
+            video: String(l.v != null ? l.v : l.video || ""),
           }))
           .filter((l) => l.moment && LDG.momentById(l.moment))
       : [];
@@ -178,6 +179,11 @@
       lvRoses: $("#lvRoses"),
       lvPhoto: $("#lvPhoto"),
       lvPhotoImg: $("#lvPhotoImg"),
+      lvVideo: $("#lvVideo"),
+      lvVideoCard: $("#lvVideoCard"),
+      lvVideoTitle: $("#lvVideoTitle"),
+      lvVideoNote: $("#lvVideoNote"),
+      lvVideoFrame: $("#lvVideoFrame"),
       lvRadio: $("#lvRadio"),
       lvSign: $("#lvSign"),
       lvSignWord: $("#lvSignWord"),
@@ -314,6 +320,39 @@
     }
 
     /* ---------------------------------------------------------------- reader */
+    let activeVideo = null;
+
+    function resetVideo() {
+      if (!els.lvVideo) return;
+      els.lvVideoFrame.hidden = true;
+      els.lvVideoFrame.innerHTML = "";
+      els.lvVideoCard.hidden = false;
+    }
+
+    function videoFrame(parsed) {
+      if (parsed.provider === "file") {
+        const video = document.createElement("video");
+        video.src = parsed.url;
+        video.controls = true;
+        video.autoplay = true;
+        video.setAttribute("playsinline", "");
+        return video;
+      }
+      const frame = document.createElement("iframe");
+      if (parsed.provider === "youtube") {
+        frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(parsed.id)}?autoplay=1&rel=0`;
+      } else if (parsed.provider === "vimeo") {
+        frame.src = `https://player.vimeo.com/video/${encodeURIComponent(parsed.id)}?autoplay=1`;
+      } else {
+        frame.src = `https://www.tiktok.com/embed/v2/${encodeURIComponent(parsed.id)}`;
+      }
+      frame.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen");
+      frame.setAttribute("allowfullscreen", "");
+      frame.setAttribute("loading", "lazy");
+      frame.setAttribute("title", parsed.label);
+      return frame;
+    }
+
     function fillLetter(i) {
       const letter = letters[i];
       const m = LDG.momentById(letter.moment, audience) || { label: "…" };
@@ -333,6 +372,19 @@
         els.lvPhotoImg.hidden = !photo;
         if (photo) els.lvPhotoImg.src = photo;
         else els.lvPhotoImg.removeAttribute("src");
+      }
+      activeVideo = letter.video ? LDG.parseVideoLink(letter.video) : null;
+      if (els.lvVideo) {
+        els.lvVideo.hidden = !activeVideo;
+        els.lvVideo.classList.toggle("is-portrait", Boolean(activeVideo && activeVideo.portrait));
+        resetVideo();
+        if (activeVideo) {
+          els.lvVideoTitle.textContent = activeVideo.provider === "link" ? "A video link" : "A video for you";
+          els.lvVideoNote.textContent =
+            activeVideo.provider === "link"
+              ? `Watch on ${activeVideo.label}`
+              : `${activeVideo.label} · tap to play`;
+        }
       }
       els.lvRadio.innerHTML = "";
       if (letter.song) mountRadio(els.lvRadio, letter.song);
@@ -405,6 +457,7 @@
       els.reader.classList.remove("is-letter", "is-opening");
       readerState = "sealed";
       els.rvOpenIt.disabled = false;
+      resetVideo();
       const stage = els.reader.querySelector(".reader-stage");
       if (stage) stage.scrollTop = 0;
     }
@@ -412,6 +465,7 @@
     function closeReader() {
       clearTimeout(openTimer);
       readerState = "sealed";
+      resetVideo();
       els.reader.classList.remove("is-open", "is-letter", "is-opening");
       els.reader.setAttribute("aria-hidden", "true");
       document.body.style.overflow = "";
@@ -445,6 +499,36 @@
 
     $("#readerClose").addEventListener("click", closeReader);
     document.querySelectorAll("[data-close-reader]").forEach((el) => el.addEventListener("click", closeReader));
+    if (els.lvVideoCard) {
+      els.lvVideoCard.addEventListener("click", () => {
+        if (!activeVideo) return;
+        if (activeVideo.provider === "link") {
+          window.open(activeVideo.url, "_blank", "noopener");
+          return;
+        }
+        resetVideo();
+        els.lvVideoFrame.appendChild(videoFrame(activeVideo));
+        if (activeVideo.provider !== "file") {
+          const name =
+            activeVideo.provider === "youtube"
+              ? "YouTube"
+              : activeVideo.provider === "vimeo"
+                ? "Vimeo"
+                : activeVideo.provider === "tiktok"
+                  ? "TikTok"
+                  : activeVideo.label;
+          const out = document.createElement("a");
+          out.className = "letter-video-link";
+          out.href = activeVideo.url;
+          out.target = "_blank";
+          out.rel = "noreferrer";
+          out.textContent = `Open on ${name} ↗`;
+          els.lvVideoFrame.appendChild(out);
+        }
+        els.lvVideoFrame.hidden = false;
+        els.lvVideoCard.hidden = true;
+      });
+    }
     els.rvOpenIt.addEventListener("click", openIt);
     els.rvNotYet.addEventListener("click", closeReader);
     els.rvFold.addEventListener("click", foldIt);

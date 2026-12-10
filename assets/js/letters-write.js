@@ -53,6 +53,12 @@
       photoInput: $("#photoInput"),
       photoPaste: $("#photoPaste"),
       photoRemove: $("#photoRemove"),
+      videoSlot: $("#videoSlot"),
+      videoThumb: $("#videoThumb"),
+      videoSub: $("#videoSub"),
+      videoInput: $("#videoInput"),
+      videoAdd: $("#videoAdd"),
+      videoRemove: $("#videoRemove"),
       autosave: $("#autosaveNote"),
       rosesBtn: $("#rosesBtn"),
       rosesSub: $("#rosesSub"),
@@ -126,12 +132,13 @@
 
     function letterFor(id) {
       const l = state.letters[id];
-      if (!l || typeof l !== "object") return { body: "", roses: false, song: null, photo: "" };
+      if (!l || typeof l !== "object") return { body: "", roses: false, song: null, photo: "", video: "" };
       return {
         body: typeof l.body === "string" ? l.body : "",
         roses: !!l.roses,
         song: l.song && l.song.url ? l.song : null,
         photo: typeof l.photo === "string" && l.photo.indexOf("data:image/") === 0 ? l.photo : "",
+        video: typeof l.video === "string" && /^https?:\/\//i.test(l.video) ? l.video : "",
       };
     }
 
@@ -354,6 +361,7 @@
       els.songBtn.setAttribute("aria-pressed", String(Boolean(l.song)));
       els.songSub.textContent = l.song ? songLabel(l.song) : "Something to play while they read";
       renderPhoto();
+      renderVideo();
       els.nextLetter.innerHTML = current === total - 1
         ? `Read it all back <span class="arr" aria-hidden="true">→</span>`
         : `Next letter <span class="arr" aria-hidden="true">→</span>`;
@@ -387,9 +395,64 @@
       const id = state.moments[current];
       if (!id) return;
       const l = letterFor(id);
-      state.letters[id] = { body: l.body, roses: l.roses, song: l.song, photo: data || "" };
+      state.letters[id] = { body: l.body, roses: l.roses, song: l.song, photo: data || "", video: l.video };
       renderPhoto();
       persist();
+    }
+
+    /* ---------------------------------------------------------------- video */
+    function renderVideo() {
+      if (!els.videoSlot) return;
+      const l = letterFor(state.moments[current]);
+      const parsed = l.video ? LDG.parseVideoLink(l.video) : null;
+      const has = Boolean(parsed);
+      els.videoSlot.classList.toggle("is-on", has);
+      els.videoThumb.classList.toggle("has-video", has);
+      els.videoRemove.hidden = !has;
+      els.videoSub.textContent = has
+        ? `${parsed.label} added. It will open with the letter.`
+        : "Paste a YouTube, TikTok, or Vimeo link — or a direct video URL.";
+    }
+
+    function setVideo(url) {
+      const id = state.moments[current];
+      if (!id) return;
+      const l = letterFor(id);
+      state.letters[id] = { body: l.body, roses: l.roses, song: l.song, photo: l.photo, video: url || "" };
+      renderVideo();
+      persist();
+    }
+
+    function addVideo(raw) {
+      const parsed = LDG.parseVideoLink(raw);
+      if (!parsed) {
+        LDG.showToast("Paste a full video link that starts with https://");
+        if (els.videoInput) els.videoInput.focus();
+        return;
+      }
+      setVideo(parsed.url);
+      if (els.videoInput) els.videoInput.value = "";
+      LDG.showToast(`${parsed.label} added. It will open with the letter.`);
+    }
+
+    if (els.videoAdd && els.videoInput) {
+      els.videoAdd.addEventListener("click", () => addVideo(els.videoInput.value));
+      els.videoInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          addVideo(els.videoInput.value);
+        }
+      });
+      els.videoInput.addEventListener("paste", () => {
+        setTimeout(() => addVideo(els.videoInput.value), 0);
+      });
+    }
+
+    if (els.videoRemove) {
+      els.videoRemove.addEventListener("click", () => {
+        setVideo("");
+        LDG.showToast("Video removed from this letter.");
+      });
     }
 
     function readImage(file) {
@@ -545,6 +608,7 @@
         roses: existing.roses,
         song: existing.song,
         photo: existing.photo,
+        video: existing.video,
       };
       els.deskStatus.textContent = els.body.value.trim() ? "written" : "not written yet";
       const railActive = $(".rail-item.is-active span:last-child", els.railList);
@@ -618,7 +682,7 @@
       const id = state.moments[current];
       const l = letterFor(id);
       l.roses = !l.roses;
-      state.letters[id] = { body: l.body, roses: l.roses, song: l.song, photo: l.photo };
+      state.letters[id] = { body: l.body, roses: l.roses, song: l.song, photo: l.photo, video: l.video };
       els.rosesBtn.classList.toggle("is-on", l.roses);
       els.rosesBtn.setAttribute("aria-pressed", String(l.roses));
       els.rosesSub.textContent = l.roses ? "Roses added — click to remove" : "A bunch left on their sill";
@@ -674,6 +738,7 @@
         body: l.body,
         roses: l.roses,
         photo: l.photo,
+        video: l.video,
         song: { url: parsed.url, provider: parsed.provider, type: parsed.type, id: parsed.id, note: els.songNote.value.trim() },
       };
       els.songBtn.classList.add("is-on");
@@ -687,7 +752,7 @@
     els.removeSong.addEventListener("click", () => {
       const id = state.moments[current];
       const l = letterFor(id);
-      state.letters[id] = { body: l.body, roses: l.roses, song: null, photo: l.photo };
+      state.letters[id] = { body: l.body, roses: l.roses, song: null, photo: l.photo, video: l.video };
       els.songBtn.classList.remove("is-on");
       els.songBtn.setAttribute("aria-pressed", "false");
       els.songSub.textContent = "Something to play while they read";
@@ -792,6 +857,7 @@
             s: l.song ? { u: l.song.url, p: l.song.provider, t: l.song.type, i: l.song.id, n: l.song.note || "" } : null,
           };
           if (l.photo) letter.p = l.photo;
+          if (l.video) letter.v = l.video;
           return letter;
         }),
       };
