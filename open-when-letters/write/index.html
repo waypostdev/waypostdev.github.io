@@ -6,7 +6,7 @@
   <title>Write your letters — Waypost</title>
   <meta name="description" content="Choose the moments, write a letter for each, add roses or a song, and seal them with one private link. Free to make and send." />
   <link rel="stylesheet" href="/assets/css/base.css" />
-  <link rel="stylesheet" href="/assets/css/letters.css" />
+  <link rel="stylesheet" href="/assets/css/letters.css?v=20261209a" />
   <link rel="icon" href="/assets/img/waypost-mark.svg" type="image/svg+xml" />
 </head>
 <body class="letter-page theme-open" data-theme="open">
@@ -148,6 +148,24 @@
               <div class="wp-foot">
                 <span class="wp-sign"><span id="wpSignWord">all my best</span>, <span id="wpSign">Sam</span></span>
                 <span class="wp-count" id="wpCount">0 words</span>
+              </div>
+            </div>
+
+            <div class="photo-slot" id="photoSlot">
+              <div class="photo-main">
+                <span class="photo-thumb" id="photoThumb">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="10.5" r="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M4.5 17l4.7-4.4a1.6 1.6 0 012.2.1l4.4 4.6M15.5 15l1.4-1.3a1.6 1.6 0 012.2.1l1.4 1.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <img id="photoPreview" alt="" hidden>
+                </span>
+                <span class="photo-copy">
+                  <b>Add a photo</b>
+                  <span id="photoSub">Paste with Ctrl+V (⌘V on a Mac), drop one here, or choose a file.</span>
+                </span>
+              </div>
+              <div class="photo-actions">
+                <button class="photo-btn is-solid" type="button" id="photoPaste">Paste photo</button>
+                <label class="photo-btn">Choose a file<input id="photoInput" type="file" accept="image/*"></label>
+                <button class="photo-btn is-quiet" type="button" id="photoRemove" hidden>Remove</button>
               </div>
             </div>
 
@@ -311,6 +329,6 @@
   <div class="toast" id="ldgToast" role="status"></div>
 
   <script src="/assets/js/gift.js?v=20261205c"></script>
-  <script src="/assets/js/letters-write.js?v=20261205b"></script>
+  <script src="/assets/js/letters-write.js?v=20261209a"></script>
 </body>
 </html>

@@ -46,6 +46,13 @@
       wpSign: $("#wpSign"),
       wpSignWord: $("#wpSignWord"),
       wpCount: $("#wpCount"),
+      photoSlot: $("#photoSlot"),
+      photoThumb: $("#photoThumb"),
+      photoPreview: $("#photoPreview"),
+      photoSub: $("#photoSub"),
+      photoInput: $("#photoInput"),
+      photoPaste: $("#photoPaste"),
+      photoRemove: $("#photoRemove"),
       autosave: $("#autosaveNote"),
       rosesBtn: $("#rosesBtn"),
       rosesSub: $("#rosesSub"),
@@ -119,11 +126,12 @@
 
     function letterFor(id) {
       const l = state.letters[id];
-      if (!l || typeof l !== "object") return { body: "", roses: false, song: null };
+      if (!l || typeof l !== "object") return { body: "", roses: false, song: null, photo: "" };
       return {
         body: typeof l.body === "string" ? l.body : "",
         roses: !!l.roses,
         song: l.song && l.song.url ? l.song : null,
+        photo: typeof l.photo === "string" && l.photo.indexOf("data:image/") === 0 ? l.photo : "",
       };
     }
 
@@ -345,6 +353,7 @@
       els.songBtn.classList.toggle("is-on", Boolean(l.song));
       els.songBtn.setAttribute("aria-pressed", String(Boolean(l.song)));
       els.songSub.textContent = l.song ? songLabel(l.song) : "Something to play while they read";
+      renderPhoto();
       els.nextLetter.innerHTML = current === total - 1
         ? `Read it all back <span class="arr" aria-hidden="true">→</span>`
         : `Next letter <span class="arr" aria-hidden="true">→</span>`;
@@ -359,6 +368,174 @@
       return "A song for this letter";
     }
 
+    /* ---------------------------------------------------------------- photo */
+    function renderPhoto() {
+      if (!els.photoPreview) return;
+      const l = letterFor(state.moments[current]);
+      const has = Boolean(l.photo);
+      els.photoPreview.hidden = !has;
+      if (has) els.photoPreview.src = l.photo;
+      else els.photoPreview.removeAttribute("src");
+      els.photoThumb.classList.toggle("has-photo", has);
+      els.photoRemove.hidden = !has;
+      els.photoSub.textContent = has
+        ? "This photo rides with the letter. Paste another, or remove it."
+        : "Paste with Ctrl+V (⌘V on a Mac), drop one here, or choose a file.";
+    }
+
+    function setPhoto(data) {
+      const id = state.moments[current];
+      if (!id) return;
+      const l = letterFor(id);
+      state.letters[id] = { body: l.body, roses: l.roses, song: l.song, photo: data || "" };
+      renderPhoto();
+      persist();
+    }
+
+    function readImage(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          resolve(img);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error("That image could not be read."));
+        };
+        img.src = url;
+      });
+    }
+
+    /* Shrink inside the browser. The photo travels inside the link, so a
+       letter-sized picture is the difference between a link that sends and
+       one that gets cut in half by a chat app. */
+    async function shrinkPhoto(file) {
+      if (!file || !/^image\//.test(file.type)) throw new Error("Choose an image file for the photo.");
+      const img = await readImage(file);
+      const longest = Math.max(img.naturalWidth, img.naturalHeight);
+      if (!longest) throw new Error("That image could not be read.");
+      const steps = [
+        { edge: 820, quality: 0.7 },
+        { edge: 680, quality: 0.64 },
+        { edge: 560, quality: 0.58 },
+      ];
+      let data = "";
+      for (const step of steps) {
+        const scale = Math.min(1, step.edge / longest);
+        const width = Math.max(1, Math.round(img.naturalWidth * scale));
+        const height = Math.max(1, Math.round(img.naturalHeight * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#fffaf0";
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(img, 0, 0, width, height);
+        let candidate = "";
+        try {
+          candidate = canvas.toDataURL("image/webp", step.quality);
+        } catch (err) {
+          candidate = "";
+        }
+        if (candidate.indexOf("data:image/webp") !== 0) {
+          candidate = canvas.toDataURL("image/jpeg", step.quality);
+        }
+        data = candidate;
+        if (data.length <= 90000) break;
+      }
+      if (!data) throw new Error("That photo could not be added.");
+      if (data.length > 180000) throw new Error("That photo is still too big. Try a smaller one.");
+      return data;
+    }
+
+    async function addPhoto(file) {
+      if (!file) return;
+      if (els.photoSub) els.photoSub.textContent = "Shrinking the photo…";
+      try {
+        const data = await shrinkPhoto(file);
+        setPhoto(data);
+        LDG.showToast("Photo added. It will open with the letter.");
+      } catch (err) {
+        LDG.showToast(err && err.message ? err.message : "That photo could not be added.");
+        renderPhoto();
+      }
+    }
+
+    if (els.photoPaste) {
+      els.photoPaste.addEventListener("click", async () => {
+        if (!navigator.clipboard || !navigator.clipboard.read) {
+          LDG.showToast("Press Ctrl+V inside the page to paste the photo.");
+          return;
+        }
+        try {
+          const items = await navigator.clipboard.read();
+          for (const item of items) {
+            const type = item.types.find((t) => t.indexOf("image/") === 0);
+            if (!type) continue;
+            const blob = await item.getType(type);
+            await addPhoto(new File([blob], "photo", { type }));
+            return;
+          }
+          LDG.showToast("There is no image on the clipboard. Copy a photo first.");
+        } catch (err) {
+          LDG.showToast("The browser blocked the clipboard. Click the page and press Ctrl+V.");
+        }
+      });
+    }
+
+    if (els.photoInput) {
+      els.photoInput.addEventListener("change", () => {
+        const file = els.photoInput.files && els.photoInput.files[0];
+        els.photoInput.value = "";
+        addPhoto(file);
+      });
+    }
+
+    if (els.photoRemove) {
+      els.photoRemove.addEventListener("click", () => {
+        setPhoto("");
+        LDG.showToast("Photo removed from this letter.");
+      });
+    }
+
+    if (els.photoSlot) {
+      ["dragenter", "dragover"].forEach((name) => {
+        els.photoSlot.addEventListener(name, (event) => {
+          event.preventDefault();
+          els.photoSlot.classList.add("is-drag");
+        });
+      });
+      ["dragleave", "dragend", "drop"].forEach((name) => {
+        els.photoSlot.addEventListener(name, (event) => {
+          event.preventDefault();
+          els.photoSlot.classList.remove("is-drag");
+        });
+      });
+      els.photoSlot.addEventListener("drop", (event) => {
+        const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+        if (file) addPhoto(file);
+      });
+    }
+
+    document.addEventListener("paste", (event) => {
+      if (!els.stepCompose.classList.contains("is-active")) return;
+      const data = event.clipboardData;
+      if (!data) return;
+      const files = Array.from(data.files || []);
+      let image = files.find((file) => /^image\//.test(file.type)) || null;
+      if (!image) {
+        const item = Array.from(data.items || []).find(
+          (entry) => entry.kind === "file" && /^image\//.test(entry.type)
+        );
+        if (item) image = item.getAsFile();
+      }
+      if (!image) return;
+      event.preventDefault();
+      addPhoto(image);
+    });
+
     function saveLetter() {
       const id = state.moments[current];
       if (!id) return;
@@ -367,6 +544,7 @@
         body: els.body.value,
         roses: existing.roses,
         song: existing.song,
+        photo: existing.photo,
       };
       els.deskStatus.textContent = els.body.value.trim() ? "written" : "not written yet";
       const railActive = $(".rail-item.is-active span:last-child", els.railList);
@@ -440,7 +618,7 @@
       const id = state.moments[current];
       const l = letterFor(id);
       l.roses = !l.roses;
-      state.letters[id] = { body: l.body, roses: l.roses, song: l.song };
+      state.letters[id] = { body: l.body, roses: l.roses, song: l.song, photo: l.photo };
       els.rosesBtn.classList.toggle("is-on", l.roses);
       els.rosesBtn.setAttribute("aria-pressed", String(l.roses));
       els.rosesSub.textContent = l.roses ? "Roses added — click to remove" : "A bunch left on their sill";
@@ -495,6 +673,7 @@
       state.letters[id] = {
         body: l.body,
         roses: l.roses,
+        photo: l.photo,
         song: { url: parsed.url, provider: parsed.provider, type: parsed.type, id: parsed.id, note: els.songNote.value.trim() },
       };
       els.songBtn.classList.add("is-on");
@@ -508,7 +687,7 @@
     els.removeSong.addEventListener("click", () => {
       const id = state.moments[current];
       const l = letterFor(id);
-      state.letters[id] = { body: l.body, roses: l.roses, song: null };
+      state.letters[id] = { body: l.body, roses: l.roses, song: null, photo: l.photo };
       els.songBtn.classList.remove("is-on");
       els.songBtn.setAttribute("aria-pressed", "false");
       els.songSub.textContent = "Something to play while they read";
@@ -606,12 +785,14 @@
         live: state.timing === "date" ? state.date : "now",
         letters: state.moments.map((id) => {
           const l = letterFor(id);
-          return {
+          const letter = {
             m: id,
             b: l.body,
             r: l.roses ? 1 : 0,
             s: l.song ? { u: l.song.url, p: l.song.provider, t: l.song.type, i: l.song.id, n: l.song.note || "" } : null,
           };
+          if (l.photo) letter.p = l.photo;
+          return letter;
         }),
       };
     }
@@ -622,6 +803,9 @@
       els.sealBtn.innerHTML = state.sealed ? `Making the link…` : `Sealing…`;
       const code = await LDG.packGift(giftPayload());
       const link = `${location.origin}${theme.pageBase}open/#g=${code}`;
+      if (link.length > 120000) {
+        LDG.showToast("This link is long because it carries a photo. Send it as a message rather than a caption.");
+      }
       state.link = link;
       persist();
       els.sealBtn.disabled = false;
