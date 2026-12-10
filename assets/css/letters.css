@@ -3333,6 +3333,10 @@
   align-items: center;
   gap: 12px;
   box-shadow: 0 12px 22px -18px rgba(31, 39, 64, 0.4);
+  cursor: pointer;
+}
+.radio.is-playing {
+  cursor: default;
 }
 .radio .r-dial {
   width: 46px;
@@ -3373,6 +3377,7 @@
 .radio .r-copy b {
   display: block;
   font-size: 12.5px;
+  color: var(--ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3412,6 +3417,27 @@
   border-radius: 7px;
   width: 100%;
   background: var(--paper);
+}
+.radio .r-embed {
+  width: 100%;
+  min-width: 0;
+}
+.radio .r-embed audio {
+  display: block;
+  width: 100%;
+}
+.radio .r-embed-pending {
+  display: block;
+  padding: 8px 2px;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+.radio .r-embed-note {
+  margin: 0 0 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  text-align: center;
 }
 .reader-nav {
   display: flex;

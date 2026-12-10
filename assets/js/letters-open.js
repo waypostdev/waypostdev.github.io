@@ -70,11 +70,15 @@
     if (!s) return null;
     const url = s.u || s.url;
     if (!url) return null;
+    /* Older gifts stored anything unfamiliar as a plain link. Re-read the URL
+       so Spotify short links and Apple Music links become players too. */
+    const parsed = LDG.parseSongLink(url);
+    const known = parsed && parsed.provider !== "link" ? parsed : null;
     return {
       url,
-      provider: s.p || s.provider || "link",
-      type: s.t || s.type || "link",
-      id: s.i || s.id || "",
+      provider: (known && known.provider) || s.p || s.provider || "link",
+      type: (known && known.type) || s.t || s.type || "link",
+      id: (known && known.id) || s.i || s.id || "",
       note: s.n || s.note || "",
     };
   }
@@ -472,29 +476,88 @@
     }
 
     function mountRadio(container, song) {
-      const label = song.note || (song.provider === "spotify" ? "A song on Spotify" : song.provider === "youtube" ? "A song on YouTube" : "A song for this letter");
-      container.innerHTML = `
-        <div class="radio">
-          <span class="r-dial" aria-hidden="true"></span>
-          <span class="r-copy"><small>A song, left for you</small><b>${LDG.esc(label)}</b></span>
-          <button class="r-play" type="button" aria-label="Play the song">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
-          </button>
-        </div>`;
-      container.querySelector(".r-play").addEventListener("click", () => {
+      let current = song;
+      const ready = LDG.resolveSong(song).then((resolved) => {
+        if (resolved) current = resolved;
+        return current;
+      });
+
+      const labelFor = (value) => {
+        if (value.note) return value.note;
+        if (value.provider === "spotify" || value.provider === "spotify-short") return "A song on Spotify";
+        if (value.provider === "youtube") return "A song on YouTube";
+        if (value.provider === "apple") return "A song on Apple Music";
+        if (value.provider === "soundcloud") return "A song on SoundCloud";
+        if (value.provider === "deezer") return "A song on Deezer";
+        if (value.provider === "audio") return "A song from a file";
+        return "A song for this letter";
+      };
+
+      const showIdle = () => {
+        container.innerHTML = `
+          <div class="radio" role="button" tabindex="0" aria-label="Play the song">
+            <span class="r-dial" aria-hidden="true"></span>
+            <span class="r-copy"><small>A song, left for you</small><b>${LDG.esc(labelFor(song))}</b></span>
+            <button class="r-play" type="button" aria-label="Play the song">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
+            </button>
+          </div>`;
+        const row = container.querySelector(".radio");
+        const start = () => showPlaying();
+        row.addEventListener("click", start);
+        row.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            start();
+          }
+        });
+      };
+
+      const showPlaying = () => {
         container.innerHTML = `
           <div class="radio is-playing">
             <div class="r-top">
               <span class="r-dial" aria-hidden="true"></span>
-              <span class="r-copy"><small>Now playing</small><b>${LDG.esc(label)}</b></span>
+              <span class="r-copy"><small>Now playing</small><b>${LDG.esc(labelFor(song))}</b></span>
               <button class="r-play" type="button" aria-label="Stop the song">
                 <svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>
               </button>
             </div>
-            ${LDG.songEmbed(song)}
+            <div class="r-embed" id="lvSongEmbed"><span class="r-embed-pending">Tuning the radio…</span></div>
           </div>`;
-        container.querySelector(".r-play").addEventListener("click", () => mountRadio(container, song));
-      });
+        container.querySelector(".r-play").addEventListener("click", (event) => {
+          event.stopPropagation();
+          showIdle();
+        });
+        const embed = container.querySelector("#lvSongEmbed");
+        ready.then((resolved) => {
+          if (!embed || !container.contains(embed)) return;
+          if (
+            !resolved ||
+            resolved.provider === "spotify-short" ||
+            (resolved.provider === "spotify" && !resolved.id)
+          ) {
+            embed.innerHTML = `<p class="r-embed-note">Spotify didn’t answer. The song can still open there.</p><a class="btn btn-paper btn-sm" href="${LDG.esc(resolved ? resolved.url : song.url)}" target="_blank" rel="noreferrer">Open it on Spotify ↗</a>`;
+            return;
+          }
+          if (resolved && resolved.provider === "spotify" && resolved.id && !song.note && resolved.title) {
+            song.note = resolved.title;
+            const label = container.querySelector(".r-copy b");
+            if (label) label.textContent = resolved.title;
+          }
+          embed.innerHTML = LDG.songEmbed(resolved || song);
+          const audio = embed.querySelector("audio");
+          if (audio) {
+            const attempt = audio.play();
+            if (attempt && attempt.catch) attempt.catch(() => {});
+          }
+          if (embed.querySelector("iframe")) {
+            embed.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          }
+        });
+      };
+
+      showIdle();
     }
 
     $("#readerClose").addEventListener("click", closeReader);

@@ -372,8 +372,12 @@
     function songLabel(song) {
       if (!song) return "Something to play while they read";
       if (song.note) return song.note;
-      if (song.provider === "spotify") return "A song on Spotify";
+      if (song.provider === "spotify" || song.provider === "spotify-short") return "A song on Spotify";
       if (song.provider === "youtube") return "A song on YouTube";
+      if (song.provider === "apple") return "A song on Apple Music";
+      if (song.provider === "soundcloud") return "A song on SoundCloud";
+      if (song.provider === "deezer") return "A song on Deezer";
+      if (song.provider === "audio") return "A song from a file";
       return "A song for this letter";
     }
 
@@ -842,13 +846,14 @@
       setTimeout(() => els.songUrl.focus(), 200);
     });
 
-    els.saveSong.addEventListener("click", () => {
+    els.saveSong.addEventListener("click", async () => {
       const parsed = LDG.parseSongLink(els.songUrl.value);
       if (!parsed) {
-        LDG.showToast("Paste a Spotify or YouTube link — or any full URL.");
+        LDG.showToast("Paste a Spotify, YouTube, Apple Music or SoundCloud link.");
         els.songUrl.focus();
         return;
       }
+      const resolved = (await LDG.resolveSong(parsed)) || parsed;
       const id = state.moments[current];
       const l = letterFor(id);
       state.letters[id] = {
@@ -856,7 +861,13 @@
         roses: l.roses,
         photo: l.photo,
         video: l.video,
-        song: { url: parsed.url, provider: parsed.provider, type: parsed.type, id: parsed.id, note: els.songNote.value.trim() },
+        song: {
+          url: resolved.url,
+          provider: resolved.provider,
+          type: resolved.type,
+          id: resolved.id,
+          note: els.songNote.value.trim() || resolved.title || "",
+        },
       };
       els.songBtn.classList.add("is-on");
       els.songBtn.setAttribute("aria-pressed", "true");
