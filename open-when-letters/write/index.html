@@ -6,7 +6,7 @@
   <title>Write your letters — Waypost</title>
   <meta name="description" content="Choose the moments, write a letter for each, add roses or a song, and seal them with one private link. Free to make and send." />
   <link rel="stylesheet" href="/assets/css/base.css" />
-  <link rel="stylesheet" href="/assets/css/letters.css?v=20261210b" />
+  <link rel="stylesheet" href="/assets/css/letters.css?v=20261210c" />
   <link rel="icon" href="/assets/img/waypost-mark.svg" type="image/svg+xml" />
 </head>
 <body class="letter-page theme-open" data-theme="open">
@@ -182,6 +182,7 @@
               <div class="video-form">
                 <input id="videoInput" type="url" inputmode="url" placeholder="https://youtube.com/watch?v=…" autocomplete="off" spellcheck="false" aria-label="Video link">
                 <button class="photo-btn is-solid" type="button" id="videoAdd">Add video</button>
+                <label class="photo-btn is-quiet">Choose file<input id="videoFile" type="file" accept="video/*" aria-label="Choose a video file from this device"></label>
                 <button class="photo-btn is-quiet" type="button" id="videoRemove" hidden>Remove</button>
               </div>
             </div>
@@ -346,6 +347,6 @@
   <div class="toast" id="ldgToast" role="status"></div>
 
   <script src="/assets/js/gift.js?v=20261210a"></script>
-  <script src="/assets/js/letters-write.js?v=20261210a"></script>
+  <script src="/assets/js/letters-write.js?v=20261210b"></script>
 </body>
 </html>
