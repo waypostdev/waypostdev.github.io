@@ -88,6 +88,7 @@
             body: String(l.b != null ? l.b : l.body || ""),
             roses: !!(l.r != null ? l.r : l.roses),
             song: normalizeSong(l.s || l.song),
+            photo: String(l.p || l.photo || ""),
           }))
           .filter((l) => l.moment && LDG.momentById(l.moment))
       : [];
@@ -175,6 +176,8 @@
       lvDear: $("#lvDear"),
       lvBody: $("#lvBody"),
       lvRoses: $("#lvRoses"),
+      lvPhoto: $("#lvPhoto"),
+      lvPhotoImg: $("#lvPhotoImg"),
       lvRadio: $("#lvRadio"),
       lvSign: $("#lvSign"),
       lvSignWord: $("#lvSignWord"),
@@ -324,6 +327,13 @@
       els.lvPS.textContent = PS_LINES[letter.moment] || "Keep this one.";
       els.lvRoses.hidden = !letter.roses;
       els.lvRoses.innerHTML = letter.roses ? ROSES : "";
+      if (els.lvPhoto) {
+        const photo = letter.photo.indexOf("data:image/") === 0 ? letter.photo : "";
+        els.lvPhoto.hidden = !photo;
+        els.lvPhotoImg.hidden = !photo;
+        if (photo) els.lvPhotoImg.src = photo;
+        else els.lvPhotoImg.removeAttribute("src");
+      }
       els.lvRadio.innerHTML = "";
       if (letter.song) mountRadio(els.lvRadio, letter.song);
       els.rvWhen.textContent = m.label;
