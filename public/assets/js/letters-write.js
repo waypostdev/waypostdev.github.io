@@ -130,6 +130,7 @@
     let returnToCompose = false;
     let saveTimer = null;
     let toastTimer = null;
+    let linkTimer = null;
 
     function letterFor(id) {
       const l = state.letters[id];
@@ -155,6 +156,13 @@
         saveTimer = setTimeout(() => {
           els.autosave.textContent = "Saved";
         }, 500);
+      }
+      /* A sealed link is a snapshot of the letters. If the letter changes
+         afterwards — a video, photo or song added later — the old link must
+         not be the one we hand back. Rebuild it once the typing settles. */
+      if (state.sealed) {
+        clearTimeout(linkTimer);
+        linkTimer = setTimeout(refreshSealedLink, 700);
       }
     }
 
@@ -991,20 +999,40 @@
       };
     }
 
-    async function makeLink(force) {
-      if (state.link && state.sealed && !force) return state.link;
-      els.sealBtn.disabled = true;
-      els.sealBtn.innerHTML = state.sealed ? `Making the link…` : `Sealing…`;
+    async function makeLink(force, quiet) {
+      if (force) {
+        els.sealBtn.disabled = true;
+        els.sealBtn.innerHTML = state.sealed ? `Making the link…` : `Sealing…`;
+      }
       const code = await LDG.packGift(giftPayload());
       const link = `${location.origin}${theme.pageBase}open/#g=${code}`;
-      if (link.length > 120000) {
-        LDG.showToast("This link is long because it carries a photo. Send it as a message rather than a caption.");
+      if (link !== state.link) {
+        if (!quiet && link.length > 120000) {
+          LDG.showToast("This link is long because it carries a photo. Send it as a message rather than a caption.");
+        }
+        state.link = link;
+        persist();
       }
-      state.link = link;
-      persist();
-      els.sealBtn.disabled = false;
-      els.sealBtn.innerHTML = `Seal &amp; get the link <span class="arr" aria-hidden="true">→</span>`;
+      if (force) {
+        els.sealBtn.disabled = false;
+        els.sealBtn.innerHTML = `Seal &amp; get the link <span class="arr" aria-hidden="true">→</span>`;
+      }
       return link;
+    }
+
+    function showLink(link) {
+      state.link = link;
+      els.linkBox.hidden = false;
+      els.giftLink.value = link;
+      els.openPreview.href = link;
+    }
+
+    /* Keeps a sealed draft honest: the visible link always matches the
+       letters as they are right now, including anything added after sealing. */
+    async function refreshSealedLink() {
+      if (!state.sealed) return;
+      const link = await makeLink(false, true);
+      showLink(link);
     }
 
     els.sealBtn.addEventListener("click", async () => {
@@ -1017,9 +1045,7 @@
       state.sealed = true;
       const link = await makeLink(true);
       els.checkout.classList.add("is-sealed");
-      els.linkBox.hidden = false;
-      els.giftLink.value = link;
-      els.openPreview.href = link;
+      showLink(link);
       els.sealedSub.textContent = `${state.moments.length} ${state.moments.length === 1 ? "letter is" : "letters are"} sealed and waiting.`;
       els.readyNoteText.textContent = "This link is the only copy — send it to them, or keep it somewhere safe and send it later.";
       persist();
@@ -1030,13 +1056,9 @@
     els.previewBtn.addEventListener("click", async () => {
       const w = window.open("about:blank", "_blank");
       const link = await makeLink(false);
+      showLink(link);
       if (w) w.location.href = link;
-      else {
-        els.linkBox.hidden = false;
-        els.giftLink.value = link;
-        els.openPreview.href = link;
-        LDG.showToast("Pop-up blocked — the link is below.");
-      }
+      else LDG.showToast("Pop-up blocked — the link is below.");
     });
 
     /* A click selects the whole link, so a manual copy never loses the end. */
