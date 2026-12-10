@@ -507,7 +507,13 @@
           return;
         }
         resetVideo();
-        els.lvVideoFrame.appendChild(videoFrame(activeVideo));
+        const player = videoFrame(activeVideo);
+        if (activeVideo.provider === "file") {
+          player.addEventListener("loadedmetadata", () => {
+            els.lvVideo.classList.toggle("is-portrait", player.videoHeight > player.videoWidth);
+          });
+        }
+        els.lvVideoFrame.appendChild(player);
         if (activeVideo.provider !== "file") {
           const name =
             activeVideo.provider === "youtube"
